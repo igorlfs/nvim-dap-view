@@ -51,6 +51,7 @@ List all threads and their stack traces
 - Jump to a function in the call stack, switching the context to that call
 - Filter frames using Lua patterns
 - Toggle `subtle` (hidden) frames
+- [Exclude callers](https://github.com/microsoft/vscode-js-debug#excluded-callers) (for the JS debug adapter only)
 
 ### Breakpoints view
 

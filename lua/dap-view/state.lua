@@ -2,6 +2,19 @@
 ---@field exception_filter dap.ExceptionBreakpointsFilter
 ---@field enabled boolean
 
+---@class dapview.Caller
+---@field source dap.Source
+---@field line integer
+---@field column integer
+---@field name string
+
+---@class dapview.ExcludedCaller
+---@field target dapview.Caller
+---@field caller dapview.Caller
+
+---@class dapview.StackFrame : dap.StackFrame
+---@field threadId integer
+
 ---@class dapview.VariableView
 ---@field variable dap.Variable
 ---@field err? dap.ErrorResponse
@@ -46,7 +59,8 @@
 ---@field stack_trace_errors string[]
 ---@field threads_error? string
 ---@field last_frames table<integer,dap.StackFrame>
----@field frames_by_line table<integer, dap.StackFrame>
+---@field excluded_callers dapview.ExcludedCaller[]
+---@field frames_by_line table<integer, dapview.StackFrame>
 ---@field frame_paths_by_frame_id table<integer, string>
 ---@field frame_line_by_frame_id table<integer, integer>
 ---@field breakpoint_paths_by_line string[]
@@ -85,6 +99,7 @@ local M = {
     exception_filter_options_by_adapter = {},
     stack_trace_errors = {},
     last_frames = {},
+    excluded_callers = {},
     frames_by_line = {},
     frame_paths_by_frame_id = {},
     frame_line_by_frame_id = {},

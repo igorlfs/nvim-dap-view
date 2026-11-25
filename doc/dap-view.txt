@@ -181,6 +181,7 @@ You don't have to copy and paste these options. Use them as a reference.
                 toggle_subtle_frames = "t",
                 filter = "f",
                 invert_filter = "o",
+                exclude_caller = "x",
                 jump_to_frame = { "<CR>", "<2-LeftMouse>" },
                 force_jump = "<C-w><CR>",
             },

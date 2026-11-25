@@ -13,6 +13,12 @@ return {
         end,
         desc = "toggle subtle frames",
     },
+    exclude_caller = {
+        action = function()
+            trigger.at_cursor(require("dap-view.threads.actions").exclude_caller)
+        end,
+        desc = "exclude caller",
+    },
     filter = {
         action = function()
             vim.ui.input({ prompt = "Filter: ", default = state.threads_filter }, function(input)

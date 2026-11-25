@@ -116,6 +116,7 @@ local M = {}
 
 ---@class dapview.ThreadsKeymapsConfig
 ---@field toggle_subtle_frames dapview.Keymap
+---@field exclude_caller dapview.Keymap
 ---@field filter dapview.Keymap
 ---@field invert_filter dapview.Keymap
 ---@field jump_to_frame dapview.Keymap
@@ -256,6 +257,7 @@ M.config = {
         },
         threads = {
             toggle_subtle_frames = "t",
+            exclude_caller = "x",
             filter = "f",
             invert_filter = "o",
             jump_to_frame = { "<CR>", "<2-LeftMouse>" },

@@ -16,12 +16,17 @@ local api = vim.api
 ---@field lnum string
 ---@field name string
 ---@field id number
+---@field caller dapview.Caller
 
 ---@class dapview.FrameContent
 ---@field content dapview.Content[]
 ---@field id number
+---@field caller dapview.Caller
 
 M.show = function()
+    local util_ = require("dap-view.threads.util")
+    local adapter = require("dap-view.util.adapter")
+
     -- We have to check if the win is valid, since this function may be triggered by an event when the window is closed
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         local session = dap.session()
@@ -93,7 +98,11 @@ M.show = function()
 
         local row_offset = 0
 
+        local js = adapter.is_js_adapter(session.config.type)
+
         for k, thread in pairs(session.threads) do
+            local top_frame = thread.frames and thread.frames[1]
+
             row_offset = row_offset + 1
 
             local is_stopped_thread = session.stopped_thread_id == thread.id
@@ -112,6 +121,13 @@ M.show = function()
                         return require("dap-view.util.source").source_exists(f) and vim.uv.fs_stat(f.source.path) ~= nil
                     end
                 )
+                :map(
+                    ---@param f dapview.StackFrame
+                    function(f)
+                        f.threadId = thread.id
+                        return f
+                    end
+                )
                 :totable()
 
             if vim.tbl_isempty(valid_frames) then
@@ -123,7 +139,7 @@ M.show = function()
                 end
             else
                 ---@type dapview.Frame[]
-                local frames = vim.iter(valid_frames):fold(
+                local frame_info = vim.iter(valid_frames):fold(
                     {},
                     ---@param acc string[]
                     ---@param f dap.StackFrame
@@ -143,13 +159,14 @@ M.show = function()
                                 lnum = tostring(f.line),
                                 name = f.name,
                                 id = f.id,
+                                caller = { source = f.source, name = f.name, line = f.line, column = f.column },
                             })
                         end
                         return acc
                     end
                 )
 
-                local formatted_frames = vim.iter(frames):map(
+                local formatted_frames = vim.iter(frame_info):map(
                     ---@param frame dapview.Frame
                     function(frame)
                         local format = config.render.threads.format(frame.name, frame.lnum, frame.path)
@@ -174,7 +191,7 @@ M.show = function()
 
                         row_offsets[#row_offsets + 1] = row_offset
 
-                        return { content = format, id = frame.id }
+                        return { content = format, id = frame.id, caller = frame.caller }
                     end
                 )
 
@@ -244,6 +261,18 @@ M.show = function()
                             return f.id == f_.id
                         end
                     )
+
+                    if js and top_frame then
+                        local has_match = vim.iter(state.excluded_callers):any(
+                            ---@param v dapview.ExcludedCaller
+                            function(v)
+                                return util_.equal_frame(v.caller, f.caller) and util_.equal_frame(v.target, top_frame)
+                            end
+                        )
+                        if has_match then
+                            hl.hl_range("FunctionDim", { actual_line, 1 }, { actual_line, -1 })
+                        end
+                    end
                 end
 
                 line = line + #content

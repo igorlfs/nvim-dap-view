@@ -17,6 +17,7 @@ Keymaps are configurable. Check the [config](configuration) page for details.
 |    `t` | Toggle subtle frames                         |
 |    `f` | Filter frames (via Lua patterns[^1])         |
 |    `o` | Omit results matching filter (invert filter) |
+|    `x` | Exclude caller                               |
 | **Scopes**                                            |
 | `<CR>` | Expand or collapse a variable                |
 |    `s` | Set the value of a variable                  |

@@ -100,6 +100,7 @@ return {
         },
         threads = {
             toggle_subtle_frames = "t",
+            exclude_caller = "x",
             filter = "f",
             invert_filter = "o",
             jump_to_frame = { "<CR>", "<2-LeftMouse>" },

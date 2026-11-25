@@ -41,6 +41,7 @@ M.show_help = function()
     `t`  Toggle subtle frames
     `f`  Filter frames (via Lua patterns)
     `o`  Omit results matching filter (invert filter)
+    `x`  Exclude caller
 ### Breakpoints
  `<CR>`  Jump to a breakpoint. Use `<C-w><CR>` to force a specific behavior.
     `d`  Delete a breakpoint

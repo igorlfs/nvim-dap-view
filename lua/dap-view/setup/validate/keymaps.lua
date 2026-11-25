@@ -58,6 +58,7 @@ function M.validate(config)
     local threads = config.threads
     validate("keymaps.threads", {
         toggle_subtle_frames = { threads.toggle_subtle_frames, { "table", "string" } },
+        exclude_caller = { threads.exclude_caller, { "table", "string" } },
         filter = { threads.filter, { "table", "string" } },
         invert_filter = { threads.invert_filter, { "table", "string" } },
         jump_to_frame = { threads.jump_to_frame, { "table", "string" } },
