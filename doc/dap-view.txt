@@ -811,12 +811,14 @@ CUSTOM VIEWS                                           *dap-view-custom-views*
 You can write your own views.
 
 Writing a custom view is similar to writing a custom button. A view consists
-of an ID and 4 fields:
+of an ID and up to 5 fields:
 
 1. A `label`, the string that will show up in the user's winbar
 2. An `action` function to render the component
 3. A `keymap`, which will trigger the action
 4. A `buffer` function that will create a new buffer and return its `bufnr`
+5. A `cond` function, to control when the view is shown
+
 
 The logic after the action is triggered is not handled by nvim-dap-view.
 

@@ -66,6 +66,7 @@ local M = {}
 
 ---@class dapview.CustomSectionConfig : dapview.SectionConfig
 ---@field action fun(): nil
+---@field cond fun(session?: dap.Session): boolean
 ---@field buffer fun(): integer Creates a new buffer for the section
 
 ---@class dapview.WinbarConfig

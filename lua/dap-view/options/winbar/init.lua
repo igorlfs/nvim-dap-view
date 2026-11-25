@@ -143,7 +143,17 @@ M.set_winbar_opt = function()
 
         local win_width = api.nvim_win_get_width(state.winnr)
 
-        for k, v in ipairs(winbar.sections) do
+        local enabled_sections = vim.iter(winbar.sections)
+            :filter(
+                ---@param v string
+                function(v)
+                    local view = winbar.custom_sections[v] or winbar.base_sections[v]
+                    return view.cond == nil or view.cond(require("dap").session())
+                end
+            )
+            :totable()
+
+        for k, v in ipairs(enabled_sections) do
             local section = winbar.custom_sections[v] or winbar.base_sections[v]
 
             local is_current = state.current_section == v
