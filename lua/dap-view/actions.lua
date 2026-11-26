@@ -242,9 +242,9 @@ end
 M.jump_to_view = function(view)
     if not vim.tbl_contains(setup.config.winbar.sections, view) then
         vim.notify("Can't jump to unconfigured view: " .. view)
-        return
-    end
-    if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
+    elseif not winbar.is_view_enabled(view) then
+        vim.notify("Can't jump to disabled view: " .. view)
+    elseif util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         api.nvim_set_current_win(state.winnr)
         winbar.wrapped_action(view)
     else
@@ -256,10 +256,10 @@ end
 M.show_view = function(view)
     if not vim.tbl_contains(setup.config.winbar.sections, view) then
         vim.notify("Can't show unconfigured view: " .. view)
-        return
-    end
-    if state.current_section == view then
+    elseif state.current_section == view then
         M.jump_to_view(view)
+    elseif not winbar.is_view_enabled(view) then
+        vim.notify("Can't show disabled view: " .. view)
     elseif util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         winbar.wrapped_action(view)
     else
@@ -295,7 +295,8 @@ M.navigate = function(opts)
     end
 
     -- We actually need to flatten the session, because sessions can be nested
-    local array = is_session and traversal.flatten_sessions(dap.sessions()) or setup.config.winbar.sections
+    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(winbar.is_view_enabled):totable()
+    local array = is_session and traversal.flatten_sessions(dap.sessions()) or enabled_sections
     local idx, sorted_keys = unpack(tables.index_of(array, is_session and session or state.current_section) or {})
 
     if idx == nil then

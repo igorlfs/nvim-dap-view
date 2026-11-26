@@ -29,10 +29,13 @@ end
 
 -- This could be exposed, so people could force restoring the state
 M.restore_state = function()
+    local winbar = require("dap-view.options.winbar")
+
     state.current_section = vim.g[SESSION_VARIABLES["section"]]
 
     -- If config changes, the old session may no longer be enabled
-    if not vim.tbl_contains(setup.config.winbar.sections, state.current_section) then
+    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(winbar.is_view_enabled):totable()
+    if not vim.tbl_contains(enabled_sections, state.current_section) then
         state.current_section = setup.config.winbar.default_section
     end
 

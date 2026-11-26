@@ -8,7 +8,7 @@ local M = {}
 ---@alias dapview.DefaultButton "play" | "step_into" | "step_over" | "step_out" | "step_back" | "run_last" | "terminate" | "disconnect"
 ---@alias dapview.Button dapview.CustomButton | dapview.DefaultButton
 
----@alias dapview.Position 'right' | 'left' | 'above' | 'below'
+---@alias dapview.Position "right" | "left" | "above" | "below"
 
 ---@alias dapview.VirtualTextPosition "eol" | "eol_right_align" | "inline"
 
@@ -56,7 +56,7 @@ local M = {}
 
 ---@class dapview.ControlsConfig
 ---@field enabled boolean
----@field position 'left' | 'right'
+---@field position "left" | "right"
 ---@field buttons dapview.Button[] Buttons to show in the controls section
 ---@field custom_buttons table<dapview.CustomButton, dapview.ButtonConfig> Custom buttons to show in the controls section
 

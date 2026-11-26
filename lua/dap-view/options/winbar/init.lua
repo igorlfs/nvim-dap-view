@@ -101,13 +101,10 @@ M.set_action_keymaps = function(bufnr)
 
         local win_width = state.winnr and api.nvim_win_get_width(state.winnr) or 0
 
-        for k, view in pairs(winbar.sections) do
+        for _, view in pairs(winbar.sections) do
             local section = winbar.custom_sections[view] or winbar.base_sections[view]
 
-            if section == nil then
-                vim.notify_once("View '" .. view .. "' not found, skipping setup", log.WARN)
-                winbar.sections[k] = nil
-            else
+            if M.is_view_enabled(view) then
                 local desc = type(section.label) == "function" and section.label(win_width, state.current_section)
                     or section.label
 
@@ -124,8 +121,16 @@ end
 ---@param idx integer
 M.on_click = function(idx)
     local winbar = setup.config.winbar
+    -- Let's assume the winbar is always drawn correctly, so we don't need to worry about disabled views
     local view = winbar.sections[idx]
     M.wrapped_action(view)
+end
+
+---@param view dapview.Section
+M.is_view_enabled = function(view)
+    local winbar_ = setup.config.winbar
+    local s = winbar_.custom_sections[view] or winbar_.base_sections[view]
+    return s and (s.cond == nil or s.cond(require("dap").session()))
 end
 
 M.set_winbar_opt = function()
@@ -143,15 +148,7 @@ M.set_winbar_opt = function()
 
         local win_width = api.nvim_win_get_width(state.winnr)
 
-        local enabled_sections = vim.iter(winbar.sections)
-            :filter(
-                ---@param v string
-                function(v)
-                    local view = winbar.custom_sections[v] or winbar.base_sections[v]
-                    return view.cond == nil or view.cond(require("dap").session())
-                end
-            )
-            :totable()
+        local enabled_sections = vim.iter(winbar.sections):filter(M.is_view_enabled):totable()
 
         for k, v in ipairs(enabled_sections) do
             local section = winbar.custom_sections[v] or winbar.base_sections[v]
@@ -218,7 +215,16 @@ M.refresh_winbar = function(new_view)
 end
 
 M.redraw_controls = function()
-    if setup.config.winbar.show and setup.config.winbar.controls.enabled then
+    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(M.is_view_enabled):totable()
+    -- This is awkward. There could be scenarios where only disabled views are defined.
+    -- What should be shown, then?
+    --
+    -- An idea is using a global fallback buffer, but that will probably have to wait until v2
+    if not vim.tbl_contains(enabled_sections, state.current_section) then
+        require("dap-view").close()
+        -- We could, idk, forbid the default section from being conditional?
+        state.current_section = setup.config.winbar.default_section
+    elseif setup.config.winbar.show and setup.config.winbar.controls.enabled then
         M.set_winbar_opt()
     end
 end

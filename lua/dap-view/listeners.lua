@@ -62,6 +62,8 @@ dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
         -- View: sessions
         vim.schedule(refresher.refresh_session_based_views)
     end
+    -- Custom, conditional views may have gone stale after the session switch
+    vim.schedule(winbar.redraw_controls)
 end
 
 dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()

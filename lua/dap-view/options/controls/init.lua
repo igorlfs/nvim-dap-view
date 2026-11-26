@@ -9,7 +9,7 @@ local M = {}
 
 ---@param idx integer
 ---@param clicks integer
----@param button '"l"' | '"r"' | '"m"'
+---@param button "l" | "r" | "m"
 ---@param modifiers string
 M.on_click = function(idx, clicks, button, modifiers)
     local config = setup.config.winbar.controls

@@ -113,7 +113,7 @@ M.show = function()
 
             line = line + 1
 
-            ---@type dap.StackFrame[]
+            ---@type dapview.StackFrame[]
             local valid_frames = vim.iter(thread.frames or {})
                 :filter(
                     ---@param f dap.StackFrame
