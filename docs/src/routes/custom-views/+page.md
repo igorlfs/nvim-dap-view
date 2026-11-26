@@ -56,4 +56,6 @@ return {
 
 ### Register View
 
-If you are a plugin author, you can use the `register_view` function to ensure your view is loaded. By doing that, users don't have to create the custom view "manually". An example can be found [here](https://codeberg.org/Jorenar/nvim-dap-disasm/src/commit/fb2dc2c5fb19cac8bc642f0c411d57cc14e99cc0/lua/dap-disasm.lua#L378-L385).
+If you are a plugin author, you can use the `register_view` function to ensure your view is loaded. By doing that, users don't have to create the custom view "manually". In addition to that, you might also be interested in using `set_base_keymaps` for your view's buffer, so common actions like "jumping to the next view" work when yours is selected.
+
+An example can be found [here](https://codeberg.org/Jorenar/nvim-dap-disasm/src/commit/fb2dc2c5fb19cac8bc642f0c411d57cc14e99cc0/lua/dap-disasm.lua#L378-L385).

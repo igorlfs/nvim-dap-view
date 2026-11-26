@@ -67,6 +67,11 @@ M.register_view = function(id, section)
     actions.register_view(id, section)
 end
 
+---@param buf integer
+M.set_base_keymaps = function(buf)
+    require("dap-view.views.util").set_keymaps("base", buf)
+end
+
 ---@param opts dapview.NavigateOpts
 M.navigate = function(opts)
     actions.navigate(opts)

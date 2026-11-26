@@ -861,7 +861,9 @@ Register View ~
 
 If you are a plugin author, you can use the `register_view` function to ensure
 your view is loaded. By doing that, users don't have to create the custom view
-"manually".
+"manually". In addition to that, you might also be interested in using
+`set_base_keymaps` for your view's buffer, so common actions like "jumping to
+the next view" work when yours is selected.
 
 ==============================================================================
 ADVANCED SWITCHBUF                                        *dap-view-switchbuf*
