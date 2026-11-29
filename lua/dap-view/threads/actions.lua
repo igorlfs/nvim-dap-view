@@ -99,11 +99,17 @@ M.exclude_caller = function(line)
                 },
             }
 
-            for _, session in pairs(require("dap-view.tree.traversal").flatten_sessions(dap.sessions(), true)) do
-                if is_js_adapter(session.config.type) and session.initialized then
-                    session:request("setExcludedCallers", { callers = state.excluded_callers })
+            coroutine.wrap(function()
+                for _, session in pairs(require("dap-view.tree.traversal").flatten_sessions(dap.sessions(), true)) do
+                    if is_js_adapter(session.config.type) and session.initialized then
+                        local err, _ = session:request("setExcludedCallers", { callers = state.excluded_callers })
+
+                        if err then
+                            vim.notify(string.format("Error setting excluded callers: %s", tostring(err)))
+                        end
+                    end
                 end
-            end
+            end)()
         end
 
         require("dap-view.views").switch_to_view("threads")

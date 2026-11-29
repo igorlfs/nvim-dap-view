@@ -2,6 +2,7 @@ local dap = require("dap")
 
 local state = require("dap-view.state")
 local traversal = require("dap-view.tree.traversal")
+local adapter = require("dap-view.util.adapter")
 
 local M = {}
 
@@ -47,19 +48,28 @@ M.update_exception_breakpoints_filters = function()
         )
         :totable()
 
-    -- Apply exception breakpoints to all sessions, including children
-    for _, session in pairs(traversal.flatten_sessions(dap.sessions(), true)) do
-        -- When switching to a new session, its initialization may not have finished yet
-        -- Which makes the request to `setExceptionBreakpoints` fail
-        -- (since `capabilities` will not be populated yet)
-        -- To prevent that, only set the exception breakpoints for fully initialized sessions
-        if session.config.type == state.current_adapter and session.initialized then
-            -- Dirty workaround for #148
-            if not (vim.tbl_contains({ "delve", "go" }, state.current_adapter) and not session.stopped_thread_id) then
-                session:request("setExceptionBreakpoints", { filters = filters, filterOptions = filter_options })
+    coroutine.wrap(function()
+        -- Apply exception breakpoints to all sessions, including children
+        for _, session in pairs(traversal.flatten_sessions(dap.sessions(), true)) do
+            -- When switching to a new session, its initialization may not have finished yet
+            -- Which makes the request to `setExceptionBreakpoints` fail
+            -- (since `capabilities` will not be populated yet)
+            -- To prevent that, only set the exception breakpoints for fully initialized sessions
+            if session.config.type == state.current_adapter and session.initialized then
+                -- Dirty workaround for #148
+                if not (adapter.is_go_adapter(state.current_adapter) and not session.stopped_thread_id) then
+                    local err, _ = session:request(
+                        "setExceptionBreakpoints",
+                        { filters = filters, filterOptions = filter_options }
+                    )
+
+                    if err then
+                        vim.notify(string.format("Error setting exception breakpoints: %s", tostring(err)))
+                    end
+                end
             end
         end
-    end
+    end)()
 end
 
 return M

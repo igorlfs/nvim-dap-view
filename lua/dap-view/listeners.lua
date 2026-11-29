@@ -35,7 +35,13 @@ dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
 
         if new.initialized then
             if require("dap-view.util.adapter").is_js_adapter(new.config.type) then
-                new:request("setExcludedCallers", { callers = state.excluded_callers })
+                coroutine.wrap(function()
+                    local err, _ = new:request("setExcludedCallers", { callers = state.excluded_callers })
+
+                    if err then
+                        vim.notify(string.format("Error setting excluded callers: %s", tostring(err)))
+                    end
+                end)()
             end
             -- Handle autoscrolling when switching sessions
             -- Straightforward way of taking into account "console" not being set
