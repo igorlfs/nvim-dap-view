@@ -1,5 +1,5 @@
 local state = require("dap-view.state")
-local vendor = require("dap-view.breakpoints.vendor")
+local globals = require("dap-view.globals")
 local extmarks = require("dap-view.breakpoints.util.extmarks")
 local treesitter = require("dap-view.breakpoints.util.treesitter")
 local setup = require("dap-view.setup")
@@ -9,17 +9,12 @@ local hl = require("dap-view.util.hl")
 
 local M = {}
 
----@class dapview.Breakpoint
----@field path string
----@field lnum string
----@field line string
-
 local api = vim.api
 
 M.show = function()
     -- We have to check if the win is valid, since this function may be triggered by an event when the window is closed
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
-        local breakpoints = vendor.get()
+        local breakpoints = require("dap.breakpoints").get()
 
         local line = 0
 
@@ -40,15 +35,20 @@ M.show = function()
 
         local num_parts = 0
 
+        ---@type table<integer, {condition: string?, log_message: string?}>
+        local metadata = {}
+
         for buf, buf_entries in pairs(breakpoints) do
             local filename = api.nvim_buf_get_name(buf)
             local relative_path = vim.fn.fnamemodify(filename, ":.")
 
             for _, entry in pairs(buf_entries) do
-                local buf_lines = api.nvim_buf_get_lines(buf, entry.lnum - 1, entry.lnum, true)
+                metadata[line] = { condition = entry.condition, log_message = entry.logMessage }
+
+                local buf_lines = api.nvim_buf_get_lines(buf, entry.line - 1, entry.line, true)
                 local text = table.concat(buf_lines, "\n")
 
-                local parts = setup.config.render.breakpoints.format(text, tostring(entry.lnum), relative_path)
+                local parts = setup.config.render.breakpoints.format(text, tostring(entry.line), relative_path)
 
                 for _, p in ipairs(parts) do
                     assert(not p.separator or #p.separator == 1, "Separator length must not exceeed 1 character")
@@ -66,7 +66,7 @@ M.show = function()
                     :totable()
 
                 table.insert(state.breakpoint_paths_by_line, relative_path)
-                table.insert(state.breakpoint_lines_by_line, entry.lnum)
+                table.insert(state.breakpoint_lines_by_line, entry.line)
 
                 local content = ""
                 for k, p in ipairs(parts) do
@@ -87,8 +87,8 @@ M.show = function()
                             ---@cast p {hl: string}
                             hl.hl_range(p.hl, { line, hl_init }, { line, hl_end })
                         else
-                            treesitter.copy_highlights(buf, entry.lnum - 1, line, hl_init)
-                            extmarks.copy_extmarks(buf, entry.lnum - 1, line, hl_init)
+                            treesitter.copy_highlights(buf, entry.line - 1, line, hl_init)
+                            extmarks.copy_extmarks(buf, entry.line - 1, line, hl_init)
                         end
 
                         hl.hl_range("Separator", { line, hl_end }, { line, hl_end + 1 })
@@ -98,6 +98,29 @@ M.show = function()
                 end
 
                 line = line + 1
+            end
+        end
+
+        for i, v in ipairs(metadata) do
+            ---@type [string,string][]
+            local virtual_lines = {}
+
+            if v.condition then
+                virtual_lines[1] = { string.format("Condition: %s", v.condition), "NvimDapViewWatchUpdated" }
+            end
+
+            if v.log_message then
+                table.insert(
+                    virtual_lines,
+                    { string.format("Log Message: %s", v.log_message), "NvimDapViewWatchPending" }
+                )
+            end
+
+            if #virtual_lines > 0 then
+                api.nvim_buf_set_extmark(state.bufnr, globals.NAMESPACE, i, 0, {
+                    virt_lines = { virtual_lines },
+                    virt_lines_overflow = "wrap",
+                })
             end
         end
 

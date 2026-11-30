@@ -60,6 +60,7 @@ List all threads and their stack traces
 List all breakpoints with full syntax highlighting, including treesitter and semantic tokens (from LSP)
 
 - Jump to the location of a breakpoint
+- Show breakpoint condition and log message, if they exist
 - Delete a breakpoint
 
 ### Exceptions view
