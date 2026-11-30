@@ -20,43 +20,50 @@ local set = function(entry, log)
         default = entry.logMessage
     end
 
-    vim.ui.input({ prompt = log and "Log Message: " or "Condition: ", default = default }, function(input)
-        if input == nil then
-            return
+    vim.ui.input(
+        {
+            prompt = log and "Log Message: " or "Condition: ",
+            default = default,
+            completion = "customlist,v:lua.require'dap-view'.complete",
+        },
+        function(input)
+            if input == nil then
+                return
+            end
+
+            if input == "" then
+                input = nil
+            end
+
+            local condition = input
+            if log then
+                condition = entry.condition
+            end
+
+            local log_message = entry.logMessage
+            if log then
+                log_message = input
+            end
+
+            require("dap.breakpoints").set({
+                condition = condition,
+                log_message = log_message,
+                hitCondition = entry.hitCondition,
+            }, entry.buf, entry.line)
+
+            local breakpoints = require("dap.breakpoints").get(entry.buf)
+
+            local sessions = require("dap").sessions()
+
+            broadcast(sessions, function(s)
+                s:set_breakpoints(breakpoints)
+            end)
+
+            if vim.tbl_isempty(sessions) then
+                require("dap-view.views").switch_to_view("breakpoints")
+            end
         end
-
-        if input == "" then
-            input = nil
-        end
-
-        local condition = input
-        if log then
-            condition = entry.condition
-        end
-
-        local log_message = entry.logMessage
-        if log then
-            log_message = input
-        end
-
-        require("dap.breakpoints").set({
-            condition = condition,
-            log_message = log_message,
-            hitCondition = entry.hitCondition,
-        }, entry.buf, entry.line)
-
-        local breakpoints = require("dap.breakpoints").get(entry.buf)
-
-        local sessions = require("dap").sessions()
-
-        broadcast(sessions, function(s)
-            s:set_breakpoints(breakpoints)
-        end)
-
-        if vim.tbl_isempty(sessions) then
-            require("dap-view.views").switch_to_view("breakpoints")
-        end
-    end)
+    )
 end
 
 ---@param line integer
