@@ -7,16 +7,19 @@ The API offers the same functionality as the [commands](commands).
 ### Open
 
 ```lua
-require("dap-view").open()
+---@param just_views? boolean
+require("dap-view").open(just_views)
 ```
 
 Opens both `nvim-dap-view` windows[^1]: views + console.
+
+As the name implies, `just_views` is used to skip opening the console.
 
 ### Close
 
 ```lua
 ---@param hide_terminal? boolean
-require("dap-view").close()
+require("dap-view").close(hide_terminal)
 ```
 
 Closes the views window. Can also hide the terminal window if specified.
@@ -25,7 +28,7 @@ Closes the views window. Can also hide the terminal window if specified.
 
 ```lua
 ---@param hide_terminal? boolean
-require("dap-view").toggle()
+require("dap-view").toggle(hide_terminal)
 ```
 
 Calls `require("dap-view").open()` if there's no views window. Else, behaves like `require("dap-view").close()`

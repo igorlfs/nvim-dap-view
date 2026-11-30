@@ -24,8 +24,9 @@ M.virtual_text_toggle = function()
     require("dap-view.virtual-text").set_virtual_text(not require("dap-view.setup").config.virtual_text.enabled)
 end
 
-M.open = function()
-    actions.open()
+---@param just_views? boolean
+M.open = function(just_views)
+    actions.open(nil, just_views)
 end
 
 ---@param hide_terminal? boolean

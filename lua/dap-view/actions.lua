@@ -54,7 +54,8 @@ M.close = function(hide_terminal)
 end
 
 ---@param hide_terminal? boolean
-M.open = function(hide_terminal)
+---@param just_views? boolean
+M.open = function(hide_terminal, just_views)
     M.close(hide_terminal)
 
     -- Force closing leftover terminal when reopening, even when not hiding term explicitly
@@ -80,7 +81,7 @@ M.open = function(hide_terminal)
     api.nvim_buf_set_name(bufnr, globals.MAIN_BUF_NAME)
 
     local separate_term_win = not vim.tbl_contains(setup.config.winbar.sections, "console")
-    local term_winnr = separate_term_win and term.open_term_buf_win()
+    local term_winnr = not just_views and separate_term_win and term.open_term_buf_win()
 
     local is_term_win_valid = util.is_win_valid(term_winnr)
 
