@@ -61,6 +61,7 @@ List all breakpoints with full syntax highlighting, including treesitter and sem
 
 - Jump to the location of a breakpoint
 - Show breakpoint condition and log message, if they exist
+- Set condition and log message for a breakpoint
 - Delete a breakpoint
 
 ### Exceptions view

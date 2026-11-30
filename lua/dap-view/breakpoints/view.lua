@@ -26,8 +26,8 @@ M.show = function()
             state.breakpoint_paths_by_line[i] = nil
         end
 
-        for i, _ in ipairs(state.breakpoint_lines_by_line) do
-            state.breakpoint_lines_by_line[i] = nil
+        for i, _ in ipairs(state.breakpoint_entries_by_line) do
+            state.breakpoint_entries_by_line[i] = nil
         end
 
         ---@type integer[][]
@@ -66,7 +66,7 @@ M.show = function()
                     :totable()
 
                 table.insert(state.breakpoint_paths_by_line, relative_path)
-                table.insert(state.breakpoint_lines_by_line, entry.line)
+                table.insert(state.breakpoint_entries_by_line, entry)
 
                 local content = ""
                 for k, p in ipairs(parts) do
@@ -101,24 +101,24 @@ M.show = function()
             end
         end
 
-        for i, v in ipairs(metadata) do
-            ---@type [string,string][]
+        for i, v in pairs(metadata) do
+            ---@type [string,string][][]
             local virtual_lines = {}
 
             if v.condition then
-                virtual_lines[1] = { string.format("Condition: %s", v.condition), "NvimDapViewWatchUpdated" }
+                virtual_lines[1] = { { string.format("Condition: %s", v.condition), "NvimDapViewWatchUpdated" } }
             end
 
             if v.log_message then
                 table.insert(
                     virtual_lines,
-                    { string.format("Log Message: %s", v.log_message), "NvimDapViewWatchPending" }
+                    { { string.format("Log Message: %s", v.log_message), "NvimDapViewWatchPending" } }
                 )
             end
 
             if #virtual_lines > 0 then
                 api.nvim_buf_set_extmark(state.bufnr, globals.NAMESPACE, i, 0, {
-                    virt_lines = { virtual_lines },
+                    virt_lines = virtual_lines,
                     virt_lines_overflow = "wrap",
                 })
             end

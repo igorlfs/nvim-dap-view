@@ -116,6 +116,8 @@ return {
         },
         breakpoints = {
             delete_breakpoint = "d",
+            set_condition = "s",
+            set_log_message = "m",
             jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
             force_jump = "<C-w><CR>",
         },

@@ -80,6 +80,8 @@ function M.validate(config)
     local breakpoints = config.breakpoints
     validate("keymaps.breakpoints", {
         delete_breakpoint = { breakpoints.delete_breakpoint, { "table", "string" } },
+        set_condition = { breakpoints.set_condition, { "table", "string" } },
+        set_log_message = { breakpoints.set_log_message, { "table", "string" } },
         jump_to_breakpoint = { breakpoints.jump_to_breakpoint, { "table", "string" } },
         force_jump = { breakpoints.force_jump, { "table", "string" } },
     }, breakpoints)

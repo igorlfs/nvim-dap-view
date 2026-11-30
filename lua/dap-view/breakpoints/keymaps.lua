@@ -5,14 +5,20 @@ return {
     delete_breakpoint = {
         action = function()
             trigger.at_cursor(require("dap-view.breakpoints.actions").remove)
-
-            -- If a session is active, `setBreakpoints` will trigger anyway
-            -- It's best avoid a redraw here
-            if require("dap").session() == nil then
-                require("dap-view.views").switch_to_view("breakpoints")
-            end
         end,
         desc = "delete breakpoint",
+    },
+    set_condition = {
+        action = function()
+            trigger.at_cursor(require("dap-view.breakpoints.actions").set_condition)
+        end,
+        desc = "set condition",
+    },
+    set_log_message = {
+        action = function()
+            trigger.at_cursor(require("dap-view.breakpoints.actions").set_log_message)
+        end,
+        desc = "set log message",
     },
     jump_to_breakpoint = {
         action = function()

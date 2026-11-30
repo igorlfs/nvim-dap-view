@@ -36,6 +36,7 @@ semantic tokens (from LSP)
 
 - Jump to the location of a breakpoint
 - Show breakpoint condition and log message, if they exist
+- Set condition and log message for a breakpoint
 - Delete a breakpoint
 
 Exceptions view ~
@@ -196,6 +197,8 @@ You don't have to copy and paste these options. Use them as a reference.
             },
             breakpoints = {
                 delete_breakpoint = "d",
+                set_condition = "s",
+                set_log_message = "m",
                 jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
                 force_jump = "<C-w><CR>",
             },

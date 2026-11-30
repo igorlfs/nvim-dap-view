@@ -133,6 +133,8 @@ local M = {}
 ---@class dapview.BreakpointsKeymapsConfig
 ---@field jump_to_breakpoint dapview.Keymap
 ---@field delete_breakpoint dapview.Keymap
+---@field set_condition dapview.Keymap
+---@field set_log_message dapview.Keymap
 ---@field force_jump dapview.Keymap
 
 ---@class dapview.ScopesKeymapsConfig
@@ -273,6 +275,8 @@ M.config = {
         },
         breakpoints = {
             delete_breakpoint = "d",
+            set_condition = "s",
+            set_log_message = "m",
             jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
             force_jump = "<C-w><CR>",
         },
