@@ -36,7 +36,7 @@ vim.keymap.set("n", "<F21>", function()
         default = default and default.condition,
     }, function(input)
         if input then
-            require("dap").set_breakpoint(input)
+            require("dap").set_breakpoint(input, default and default.hitCondition, default and default.logMessage)
         end
     end)
 end)
@@ -56,7 +56,7 @@ vim.keymap.set("n", "<F8>", function()
         default = default and default.logMessage,
     }, function(input)
         if input then
-            require("dap").set_breakpoint(nil, nil, input)
+            require("dap").set_breakpoint(default and default.condition, default and default.hitCondition, input)
         end
     end)
 end)
