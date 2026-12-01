@@ -128,8 +128,7 @@ M.virtual_text = function()
 
         for _, scope in ipairs(frame.scopes or {}) do
             for _, v in pairs(scope.variables or {}) do
-                -- TODO OG virtual-text had a workaround for php
-                local key = v.name
+                local key = (lang == "php" or lang == "php_only") and v.name:gsub("^%$", "") or v.name
 
                 -- prefer "locals"
                 if not variables[key] or variables[key].presentationHint ~= "locals" then
