@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.4.0](https://github.com/igorlfs/nvim-dap-view/compare/v1.3.0...v1.4.0) (2026-12-02)
+
+
+### Features
+
+* allow opening just the views, not the console ([#187](https://github.com/igorlfs/nvim-dap-view/issues/187)) ([0a935ca](https://github.com/igorlfs/nvim-dap-view/commit/0a935cad699cd29eae1415ab561af9ef98f55631))
+* **breakpoints:** enable completions for edit condition / log message ([d5ddf87](https://github.com/igorlfs/nvim-dap-view/commit/d5ddf879130da99ed5f07b0c7681301b848122cf))
+* **breakpoints:** set condition and log message ([#138](https://github.com/igorlfs/nvim-dap-view/issues/138)) ([536c810](https://github.com/igorlfs/nvim-dap-view/commit/536c810c596dadbd9f6cacbd3d694c39edbb382f))
+* **breakpoints:** show conditions and log messages ([#138](https://github.com/igorlfs/nvim-dap-view/issues/138)) ([32eed6f](https://github.com/igorlfs/nvim-dap-view/commit/32eed6f6c3df040b8cf0888e63623ef7abb20be3))
+* conditional exception breakpoints ([1b33ce8](https://github.com/igorlfs/nvim-dap-view/commit/1b33ce898479c7b0e32c95f16d392c98a5b37e68))
+* **custom-views:** cond function controls when view is shown ([03ceef3](https://github.com/igorlfs/nvim-dap-view/commit/03ceef3a2167a32b837a901a557fcad1dbb97ac7))
+* **custom-views:** set common keymaps ([ed546ac](https://github.com/igorlfs/nvim-dap-view/commit/ed546acdf6d78b08252921be4c8fb1c88b5659b6))
+* **threads:** exclude caller (js-debug-adapter) ([e013f26](https://github.com/igorlfs/nvim-dap-view/commit/e013f26a948d524405a2df8af84f057dfa244277))
+* **watches:** allow adding expressions when not stopped ([#210](https://github.com/igorlfs/nvim-dap-view/issues/210)) ([1c3b9cc](https://github.com/igorlfs/nvim-dap-view/commit/1c3b9cc295303fc173f24d442739a8557e23e987))
+
+
+### Bug Fixes
+
+* **breakpoints:** typo for `hit_condition` ([bfbbea7](https://github.com/igorlfs/nvim-dap-view/commit/bfbbea7c5b1ba0a6de2079a8cc56000c09467f0b))
+* **custom-views:** make conditional views more reliable ([65eb639](https://github.com/igorlfs/nvim-dap-view/commit/65eb639214ab418838d33258984092d102f73468))
+* handle `setExpression` discrepancy from vscode-js-debug ([1133aab](https://github.com/igorlfs/nvim-dap-view/commit/1133aab106ac9454165dd5411475f15f167c7858))
+* properly wrap new features in coroutines ([#212](https://github.com/igorlfs/nvim-dap-view/issues/212)) ([c11c375](https://github.com/igorlfs/nvim-dap-view/commit/c11c375370e8e4da8baa23ec58d8f3a6bc0dce0a))
+* **virtual-text:** trim leading dollar to match treesitter names ([#213](https://github.com/igorlfs/nvim-dap-view/issues/213)) ([d1953f3](https://github.com/igorlfs/nvim-dap-view/commit/d1953f389e257d464fb01d4860f90c3860718cd8))
+
 ## [1.3.0](https://github.com/igorlfs/nvim-dap-view/compare/v1.2.1...v1.3.0) (2026-11-05)
 
 
