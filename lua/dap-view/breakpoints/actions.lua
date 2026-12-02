@@ -46,7 +46,7 @@ local set = function(entry, log)
         require("dap.breakpoints").set({
             condition = condition,
             log_message = log_message,
-            hitCondition = entry.hitCondition,
+            hit_condition = entry.hitCondition,
         }, entry.buf, entry.line)
 
         local breakpoints = require("dap.breakpoints").get(entry.buf)
