@@ -52,7 +52,8 @@ M.evaluate_expression = function(expression, default_expanded, id)
         local variables_reference = response and response.variablesReference
 
         if variables_reference and variables_reference > 0 then
-            new_expression_view.children = M.expand_variable(variables_reference, new_expression_view.children)
+            new_expression_view.children =
+                M.expand_variable(variables_reference, new_expression_view.children)
         else
             new_expression_view.children = nil
         end

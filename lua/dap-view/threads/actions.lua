@@ -52,7 +52,7 @@ M.exclude_caller = function(line)
     if string.find(fn.getline("."), "\t") then
         local caller_frame = state.frames_by_line[line]
 
-        local thread_id = caller_frame.threadId
+        local thread_id = caller_frame.thread_id
 
         local thread_frames = current_session.threads[thread_id].frames
 
@@ -73,7 +73,10 @@ M.exclude_caller = function(line)
         local filtered_excluded_frames = vim.tbl_filter(
             ---@param c dapview.ExcludedCaller
             function(c)
-                return not util_.equal_frame(c.caller, caller_frame) and util_.equal_frame(c.target, target_frame)
+                return not (
+                    util_.equal_frame(c.caller, caller_frame)
+                    and util_.equal_frame(c.target, target_frame)
+                )
             end,
             state.excluded_callers
         )
@@ -99,9 +102,12 @@ M.exclude_caller = function(line)
             }
 
             coroutine.wrap(function()
-                for _, session in pairs(require("dap-view.tree.traversal").flatten_sessions(dap.sessions(), true)) do
+                for _, session in
+                    pairs(require("dap-view.tree.traversal").flatten_sessions(dap.sessions(), true))
+                do
                     if is_js_adapter(session.config.type) and session.initialized then
-                        local err, _ = session:request("setExcludedCallers", { callers = state.excluded_callers })
+                        local err, _ =
+                            session:request("setExcludedCallers", { callers = state.excluded_callers })
 
                         if err then
                             vim.notify(string.format("Error setting excluded callers: %s", tostring(err)))

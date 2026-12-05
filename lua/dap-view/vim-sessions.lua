@@ -52,7 +52,11 @@ M.load_session_hook = function()
 
         -- The filetype information for the REPL may have been lost
         -- Likewise, a similar situation happens with the terminal
-        if name == globals.MAIN_BUF_NAME or name:match("%[dap%-repl%-%d+%]$") or name:match("%[dap%-terminal%] ") then
+        if
+            name == globals.MAIN_BUF_NAME
+            or name:match("%[dap%-repl%-%d+%]$")
+            or name:match("%[dap%-terminal%] ")
+        then
             api.nvim_buf_delete(buf, { force = true })
 
             -- We may need to delete multiple buffers, but we only have to restore once
@@ -62,9 +66,7 @@ M.load_session_hook = function()
                 -- Must schedule to properly restore breakpoints
                 -- Otherwise might restore before the signs load
                 -- NOTE: restoring the actual breakpoints is done by another plugin
-                vim.schedule(function()
-                    require("dap-view.actions").open()
-                end)
+                vim.schedule(function() require("dap-view.actions").open() end)
 
                 restored = true
             end

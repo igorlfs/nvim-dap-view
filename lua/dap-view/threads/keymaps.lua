@@ -47,12 +47,14 @@ return {
     },
     force_jump = {
         action = function()
-            trigger.at_cursor(function(line)
-                require("dap-view.views.windows").force_jump(
-                    line,
-                    require("dap-view.threads.actions").jump_and_set_frame
-                )
-            end)
+            trigger.at_cursor(
+                function(line)
+                    require("dap-view.views.windows").force_jump(
+                        line,
+                        require("dap-view.threads.actions").jump_and_set_frame
+                    )
+                end
+            )
         end,
         desc = "force jump",
     },

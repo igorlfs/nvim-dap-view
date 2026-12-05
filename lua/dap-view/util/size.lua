@@ -62,7 +62,8 @@ M.size = function()
         or (is_vertical and size or nil)
     )
     local width = (
-        is_win_valid and (not term_is_vertical and ((not is_vertical and size or go.columns) - term_size) or size)
+        is_win_valid
+            and (not term_is_vertical and ((not is_vertical and size or go.columns) - term_size) or size)
         or (not is_vertical and size or nil)
     )
 

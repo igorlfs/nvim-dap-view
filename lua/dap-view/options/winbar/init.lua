@@ -87,9 +87,7 @@ M.wrapped_action = function(view, force_keymap)
         if view == "repl" then
             require("dap-view.repl").show()
         else
-            coroutine.wrap(function()
-                require("dap-view.views").switch_to_view(view)
-            end)()
+            coroutine.wrap(function() require("dap-view.views").switch_to_view(view) end)()
         end
     end
 end
@@ -105,14 +103,18 @@ M.set_action_keymaps = function(bufnr)
             local section = winbar.custom_sections[view] or winbar.base_sections[view]
 
             if M.is_view_enabled(view) then
-                local desc = type(section.label) == "function" and section.label(win_width, state.current_section)
+                local desc = type(section.label) == "function"
+                        and section.label(win_width, state.current_section)
                     or section.label
 
                 ---@cast desc string
 
-                vim.keymap.set("n", section.keymap, function()
-                    M.wrapped_action(view)
-                end, { buffer = bufnr or state.bufnr, desc = desc })
+                vim.keymap.set(
+                    "n",
+                    section.keymap,
+                    function() M.wrapped_action(view) end,
+                    { buffer = bufnr or state.bufnr, desc = desc }
+                )
             end
         end
     end
@@ -165,7 +167,8 @@ M.set_winbar_opt = function()
                 prefix = statusline.hl(sep[1], hl_sep)
             end
 
-            local label = type(section.label) == "function" and section.label(win_width, state.current_section)
+            local label = type(section.label) == "function"
+                    and section.label(win_width, state.current_section)
                 or section.label
 
             ---@cast label string

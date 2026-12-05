@@ -42,7 +42,13 @@ M.set_hover_expr = function(line)
                 completion = "customlist,v:lua.require'dap-view'.complete",
             }, function(input)
                 if input then
-                    require("dap-view.views.set").set_value(parent_reference, name, input, evaluate_name, path)
+                    require("dap-view.views.set").set_value(
+                        parent_reference,
+                        name,
+                        input,
+                        evaluate_name,
+                        path
+                    )
 
                     redraw = true
                 end

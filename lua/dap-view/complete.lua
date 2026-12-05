@@ -50,9 +50,7 @@ M.input_completion = function(arg_lead, cmdline, cursor_pos)
 
         local items = response and response.targets or {}
 
-        table.sort(items, function(a, b)
-            return (a.sortText or a.label) < (b.sortText or b.label)
-        end)
+        table.sort(items, function(a, b) return (a.sortText or a.label) < (b.sortText or b.label) end)
 
         local word_start = vim.fn.match(text, [[\k*$]])
         local lead_start = arg_lead_offset(text, arg_lead or "")

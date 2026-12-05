@@ -18,14 +18,20 @@ M.show = function()
             return
         end
 
-        ---@type table<string, dapview.ExceptionsOption>
+        ---@type dapview.ExceptionsOption[]
         local adapter_exception_options = state.exceptions_options[state.current_adapter] or {}
-        if views.cleanup_view(vim.tbl_isempty(adapter_exception_options), "Not supported by the debug adapter") then
+        if
+            views.cleanup_view(
+                vim.tbl_isempty(adapter_exception_options),
+                "Not supported by the debug adapter"
+            )
+        then
             return
         end
 
         ---@type table<string,dap.ExceptionFilterOptions>
-        local exception_filter_options = state.exception_filter_options_by_adapter[state.current_adapter] or {}
+        local exception_filter_options = state.exception_filter_options_by_adapter[state.current_adapter]
+            or {}
 
         local icons = setup.config.icons
 
@@ -36,35 +42,31 @@ M.show = function()
         ---@type table<integer,integer>
         local description_starts = {}
 
-        local content = vim.iter(adapter_exception_options)
-            :enumerate()
-            :map(
-                ---@param exceptions_option dapview.ExceptionsOption
-                ---@return string
-                function(k, exceptions_option)
-                    local icon = exceptions_option.enabled and icons["enabled"] or icons["disabled"]
-                    local filter = exceptions_option.exception_filter
+        ---@type string[]
+        local content = {}
 
-                    local exception_filter_option = exception_filter_options[filter.filter]
+        for k, f in ipairs(adapter_exception_options) do
+            local icon = f.enabled and icons.enabled or icons.disabled
+            local filter = f.exception_filter
 
-                    if filter.supportsCondition and exception_filter_option then
-                        if filter.conditionDescription then
-                            condition_descriptions[k] = string.format("\tExample: %s", filter.conditionDescription)
-                        end
-                        conditions[k] = exception_filter_option.condition
-                    end
+            local exception_filter_option = exception_filter_options[filter.filter]
 
-                    local base = " " .. icon .. "  " .. filter.label
-
-                    if filter.description then
-                        description_starts[k] = #base + 1
-                        base = string.format("%s (%s)", base, filter.description)
-                    end
-
-                    return base
+            if filter.supportsCondition and exception_filter_option then
+                if filter.conditionDescription then
+                    condition_descriptions[k] = string.format("\tExample: %s", filter.conditionDescription)
                 end
-            )
-            :totable()
+                conditions[k] = exception_filter_option.condition
+            end
+
+            local text = " " .. icon .. "  " .. filter.label
+
+            if filter.description then
+                description_starts[k] = #text + 1
+                text = string.format("%s (%s)", text, filter.description)
+            end
+
+            content[#content + 1] = text
+        end
 
         util.set_lines(state.bufnr, 0, -1, false, content)
 

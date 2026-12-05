@@ -36,13 +36,7 @@ M.jump_to_location = function(file_path, line, column, switchbuffun)
     local config = setup.config
 
     ---@type integer?
-    local win
-
-    if switchbuffun then
-        win = window.get_win_respecting_switchbuf(switchbuffun, bufnr)
-    else
-        win = window.get_win_respecting_switchbuf(config.switchbuf, bufnr)
-    end
+    local win = window.get_win_respecting_switchbuf(switchbuffun and switchbuffun or config.switchbuf, bufnr)
 
     if win == nil then
         local windows = config.windows
@@ -81,7 +75,8 @@ M.jump_to_parent = function(jump_to_line, winnr, bufnr)
     local buf_line_count = api.nvim_buf_line_count(bufnr or state.bufnr)
 
     if jump_to_line <= buf_line_count then
-        local line_len = #api.nvim_buf_get_lines(bufnr or state.bufnr, jump_to_line - 1, jump_to_line, true)[1]
+        local line_len =
+            #api.nvim_buf_get_lines(bufnr or state.bufnr, jump_to_line - 1, jump_to_line, true)[1]
         local col = math.min(cursor_col, line_len)
 
         api.nvim_win_set_cursor(winnr or state.winnr, { jump_to_line, col })

@@ -44,7 +44,11 @@ M.close = function(hide_terminal)
 
     -- Close leftover terminal (if left open in another tab)
     -- Might not be considered leftover, though. Let the caller decide
-    if hide_terminal and state.last_term_winnr ~= state.term_winnr and util.is_win_valid(state.last_term_winnr) then
+    if
+        hide_terminal
+        and state.last_term_winnr ~= state.term_winnr
+        and util.is_win_valid(state.last_term_winnr)
+    then
         api.nvim_win_close(state.last_term_winnr, true)
     end
 
@@ -60,7 +64,11 @@ M.open = function(hide_terminal, just_views)
 
     -- Force closing leftover terminal when reopening, even when not hiding term explicitly
     -- Prevents opening multiple terminal windows
-    if not hide_terminal and state.last_term_winnr ~= state.term_winnr and util.is_win_valid(state.last_term_winnr) then
+    if
+        not hide_terminal
+        and state.last_term_winnr ~= state.term_winnr
+        and util.is_win_valid(state.last_term_winnr)
+    then
         api.nvim_win_close(state.last_term_winnr, true)
     end
 
@@ -298,7 +306,8 @@ M.navigate = function(opts)
     -- We actually need to flatten the session, because sessions can be nested
     local enabled_sections = vim.tbl_filter(winbar.is_view_enabled, setup.config.winbar.sections)
     local array = is_session and traversal.flatten_sessions(dap.sessions()) or enabled_sections
-    local idx, sorted_keys = unpack(tables.index_of(array, is_session and session or state.current_section) or {})
+    local idx, sorted_keys =
+        unpack(tables.index_of(array, is_session and session or state.current_section) or {})
 
     if idx == nil then
         vim.notify("Can't navigate: couldn't find the current object")

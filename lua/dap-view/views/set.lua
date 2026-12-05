@@ -11,8 +11,10 @@ local set_var = function(name, value, variables_reference)
 
     if session.capabilities.supportsSetVariable then
         coroutine.wrap(function()
-            local err, _ =
-                session:request("setVariable", { name = name, value = value, variablesReference = variables_reference })
+            local err, _ = session:request(
+                "setVariable",
+                { name = name, value = value, variablesReference = variables_reference }
+            )
 
             if err then
                 vim.notify("Failed to set variable " .. name .. " to value " .. value)
@@ -61,8 +63,8 @@ M.set_value = function(parent_reference, variable_name, value, evaluate_name, va
     -- "If a debug adapter implements both `setExpression` and `setVariable`,
     -- a client uses `setExpression` if the variable has an evaluateName property."
     local session = assert(require("dap").session(), "has active session")
-    local hasExpression = session.capabilities.supportsSetExpression
-    local hasVariable = session.capabilities.supportsSetVariable
+    local has_expression = session.capabilities.supportsSetExpression
+    local has_variable = session.capabilities.supportsSetVariable
 
     -- To update the value of a variable, we don't look at its own `variablesReference`,
     -- as that's what's used to expand its children.
@@ -70,10 +72,12 @@ M.set_value = function(parent_reference, variable_name, value, evaluate_name, va
     -- Instead, we have to use the `variablesReference` from the "parent" variable or expression,
     -- as that's what was used to actually request the variable
 
-    if hasExpression and hasVariable then
+    if has_expression and has_variable then
         if evaluate_name then
             -- See https://github.com/microsoft/vscode-js-debug/issues/2466
-            if adapter.is_js_adapter(session.config.type) and vim.startswith(evaluate_name, "Return value") then
+            if
+                adapter.is_js_adapter(session.config.type) and vim.startswith(evaluate_name, "Return value")
+            then
                 set_var(variable_name, value, parent_reference)
             else
                 M.set_expr(evaluate_name, value, variable_path)
@@ -81,13 +85,15 @@ M.set_value = function(parent_reference, variable_name, value, evaluate_name, va
         else
             set_var(variable_name, value, parent_reference)
         end
-    elseif hasExpression then
+    elseif has_expression then
         if evaluate_name then
             M.set_expr(evaluate_name, value)
         else
-            return vim.notify("Can't set value for " .. variable_name .. " because it lacks an `evaluateName`")
+            return vim.notify(
+                "Can't set value for " .. variable_name .. " because it lacks an `evaluateName`"
+            )
         end
-    elseif hasVariable then
+    elseif has_variable then
         set_var(variable_name, value, parent_reference)
     else
         return vim.notify("Adapter lacks support for both `setExpression` and `setVariable` requests")

@@ -21,7 +21,8 @@ M.virtual_text_disable = function()
 end
 
 M.virtual_text_toggle = function()
-    require("dap-view.virtual-text").set_virtual_text(not require("dap-view.setup").config.virtual_text.enabled)
+    local enabled = require("dap-view.setup").config.virtual_text.enabled
+    require("dap-view.virtual-text").set_virtual_text(not enabled)
 end
 
 ---@param just_views? boolean

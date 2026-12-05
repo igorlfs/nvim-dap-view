@@ -106,7 +106,7 @@ M.show = function()
             row_offset = row_offset + 1
 
             local is_stopped_thread = session.stopped_thread_id == thread.id
-            local thread_name = is_stopped_thread and thread.name .. " " .. config.icons["pause"] or thread.name
+            local thread_name = is_stopped_thread and thread.name .. " " .. config.icons.pause or thread.name
             util.set_lines(state.bufnr, line, line, true, { thread_name })
 
             hl.hl_range(is_stopped_thread and "ThreadStopped" or "Thread", { line, 0 }, { line, -1 })
@@ -114,21 +114,21 @@ M.show = function()
             line = line + 1
 
             ---@type dapview.StackFrame[]
-            local valid_frames = vim.iter(thread.frames or {})
-                :filter(
-                    ---@param f dap.StackFrame
-                    function(f)
-                        return require("dap-view.util.source").source_exists(f) and vim.uv.fs_stat(f.source.path) ~= nil
+            local valid_frames = vim.iter(thread.frames or {}):fold(
+                {},
+                ---@param f dap.StackFrame
+                function(acc, f)
+                    if
+                        require("dap-view.util.source").source_exists(f)
+                        and vim.uv.fs_stat(f.source.path) ~= nil
+                    then
+                        ---@cast f dapview.StackFrame
+                        f.thread_id = thread.id
+                        acc[#acc + 1] = f
                     end
-                )
-                :map(
-                    ---@param f dapview.StackFrame
-                    function(f)
-                        f.threadId = thread.id
-                        return f
-                    end
-                )
-                :totable()
+                    return acc
+                end
+            )
 
             if vim.tbl_isempty(valid_frames) then
                 local thread_err = state.stack_trace_errors[k]
@@ -159,16 +159,24 @@ M.show = function()
                                 lnum = tostring(f.line),
                                 name = f.name,
                                 id = f.id,
-                                caller = { source = f.source, name = f.name, line = f.line, column = f.column },
+                                caller = {
+                                    source = f.source,
+                                    name = f.name,
+                                    line = f.line,
+                                    column = f.column,
+                                },
                             })
                         end
                         return acc
                     end
                 )
 
-                local formatted_frames = vim.iter(frame_info):map(
+                ---@type dapview.FrameContent[]
+                local filtered_frames = vim.iter(frame_info):fold(
+                    {},
+                    ---@param acc dapview.FrameContent[]
                     ---@param frame dapview.Frame
-                    function(frame)
+                    function(acc, frame)
                         local format = config.render.threads.format(frame.name, frame.lnum, frame.path)
 
                         for _, p in ipairs(format) do
@@ -185,42 +193,36 @@ M.show = function()
 
                         row_offsets[#row_offsets + 1] = row_offset
 
-                        return { content = format, id = frame.id, caller = frame.caller }
+                        local label = ""
+                        for _, l in ipairs(format) do
+                            label = label .. l.text
+                        end
+                        local match = label:match(state.threads_filter)
+                        local invert = state.threads_filter_invert
+
+                        if has_no_filter or (invert and not match) or (not invert and match) then
+                            acc[#acc + 1] = { content = format, id = frame.id, caller = frame.caller }
+                        end
+
+                        return acc
                     end
                 )
 
-                ---@type dapview.FrameContent[]
-                local filtered_frames = formatted_frames
-                    :filter(
-                        ---@param f dapview.FrameContent
-                        function(f)
-                            local label = ""
-                            for _, l in ipairs(f.content) do
-                                label = label .. l.text
-                            end
-                            local match = label:match(state.threads_filter)
-                            local invert = state.threads_filter_invert
-                            return has_no_filter or (invert and not match) or (not invert and match)
-                        end
-                    )
-                    :totable()
-
                 ---@type string[]
-                local content = vim.iter(filtered_frames)
-                    :map(
-                        ---@param f dapview.FrameContent
-                        function(f)
-                            local label = "\t"
-                            for n, l in ipairs(f.content) do
-                                label = label .. l.text
-                                if n ~= #f.content then
-                                    label = label .. (l.separator or "|")
-                                end
+                local content = vim.tbl_map(
+                    ---@param f dapview.FrameContent
+                    function(f)
+                        local label = "\t"
+                        for n, l in ipairs(f.content) do
+                            label = label .. l.text
+                            if n ~= #f.content then
+                                label = label .. (l.separator or "|")
                             end
-                            return label
                         end
-                    )
-                    :totable()
+                        return label
+                    end,
+                    filtered_frames
+                )
 
                 util.set_lines(state.bufnr, line, line + #content, false, content)
 
@@ -251,16 +253,15 @@ M.show = function()
                     -- That means the indexes may not match
                     state.frames_by_line[line + i] = vim.iter(valid_frames):find(
                         ---@param f_ dap.StackFrame
-                        function(f_)
-                            return f.id == f_.id
-                        end
+                        function(f_) return f.id == f_.id end
                     )
 
                     if js and top_frame then
                         local has_match = vim.iter(state.excluded_callers):any(
                             ---@param v dapview.ExcludedCaller
                             function(v)
-                                return util_.equal_frame(v.caller, f.caller) and util_.equal_frame(v.target, top_frame)
+                                return util_.equal_frame(v.caller, f.caller)
+                                    and util_.equal_frame(v.target, top_frame)
                             end
                         )
                         if has_match then

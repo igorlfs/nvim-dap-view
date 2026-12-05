@@ -21,7 +21,8 @@ dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
 
         -- Handle switching the buf if session is already initialized
         local hide = term_config.hide
-        local hidden = (type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter)) or hide == true
+        local hidden = (type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter))
+            or hide == true
         if term.fetch_term_buf(new) and not hidden then
             term.switch_term_buf()
         end
@@ -46,7 +47,8 @@ dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
             -- Handle autoscrolling when switching sessions
             -- Straightforward way of taking into account "console" not being set
             if util.is_buf_valid(new.term_buf) and scroll.is_autoscrolling(new.term_buf) then
-                local winnr = vim.tbl_contains(config.winbar.sections, "console") and state.winnr or state.term_winnr
+                local winnr = vim.tbl_contains(config.winbar.sections, "console") and state.winnr
+                    or state.term_winnr
                 if util.is_win_valid(winnr) and state.current_section == "console" then
                     ---@cast winnr integer
                     scroll.scroll_to_bottom(winnr, new.term_buf)
@@ -79,7 +81,8 @@ dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
     local has_console = vim.tbl_contains(config.winbar.sections, "console")
 
     local hide = term_config.hide
-    local hidden_adapter = (type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter)) or hide == true
+    local hidden_adapter = (type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter))
+        or hide == true
     local open_term = config.auto_toggle == "open_term" and not has_console and not hidden_adapter
 
     -- Setting up the terminal must happen after `configurationDone`
@@ -176,13 +179,13 @@ dap.listeners.after.threads[SUBSCRIPTION_ID] = function(_, err)
     winbar.redraw_controls()
 end
 
-dap.listeners.after.stackTrace[SUBSCRIPTION_ID] = function(_, err, _, payload)
-    local threadId = payload.threadId
+dap.listeners.after.stackTrace[SUBSCRIPTION_ID] = function(_, err, _, args)
+    local thread_id = args.threadId
 
-    state.stack_trace_errors[threadId] = nil
+    state.stack_trace_errors[thread_id] = nil
 
     if err then
-        state.stack_trace_errors[threadId] = fmt.dap_error(err)
+        state.stack_trace_errors[thread_id] = fmt.dap_error(err)
     end
 end
 

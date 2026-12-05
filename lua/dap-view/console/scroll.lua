@@ -20,7 +20,8 @@ M.setup_autoscroll = function(bufnr)
         buffer = bufnr,
         group = api.nvim_create_augroup("nvim-dap-view-scroll-" .. bufnr, {}),
         callback = function()
-            local winnr = vim.tbl_contains(setup.config.winbar.sections, "console") and state.winnr or state.term_winnr
+            local winnr = vim.tbl_contains(setup.config.winbar.sections, "console") and state.winnr
+                or state.term_winnr
 
             if not util.is_win_valid(winnr) then
                 return
@@ -35,7 +36,8 @@ M.setup_autoscroll = function(bufnr)
 
     api.nvim_buf_attach(bufnr, false, {
         on_lines = function()
-            local winnr = vim.tbl_contains(setup.config.winbar.sections, "console") and state.winnr or state.term_winnr
+            local winnr = vim.tbl_contains(setup.config.winbar.sections, "console") and state.winnr
+                or state.term_winnr
 
             if not util.is_win_valid(winnr) then
                 return

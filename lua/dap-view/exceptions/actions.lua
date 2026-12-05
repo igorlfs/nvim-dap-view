@@ -26,7 +26,9 @@ M.set_conditon = function(line)
     end
 
     -- I like short lines
-    local default = ((state.exception_filter_options_by_adapter[state.current_adapter] or {})[filter.filter] or {}).condition
+    local default = (
+        (state.exception_filter_options_by_adapter[state.current_adapter] or {})[filter.filter] or {}
+    ).condition
 
     vim.ui.input({ default = default, prompt = "Condition: " }, function(input)
         if input then

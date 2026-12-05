@@ -58,7 +58,10 @@ M.show = function()
         -- i.e., the user would see a terminal but they wouldn't be able to step or control the flow from the parent session
         local should_hide = adapter.is_js_adapter(session.config.type) and session.parent == nil
         if
-            views.cleanup_view(not util.is_buf_valid(term_buf) or should_hide, "No terminal for the current session")
+            views.cleanup_view(
+                not util.is_buf_valid(term_buf) or should_hide,
+                "No terminal for the current session"
+            )
         then
             return
         end
@@ -126,7 +129,8 @@ M.open_term_buf_win = function()
     local term_config = windows_config.terminal
 
     local hide = term_config.hide
-    local hide_adapter = type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter) or hide == true
+    local hide_adapter = type(hide) == "table" and vim.tbl_contains(hide, state.current_adapter)
+        or hide == true
 
     if term_bufnr and not hide_adapter and not util.is_win_valid(state.term_winnr) then
         local is_win_valid = util.is_win_valid(state.winnr)
@@ -189,9 +193,13 @@ M.open_term_buf_win = function()
             -- Which means that we'd only set the height for vertical terms
             -- Else, we need to create the window as if it occupied the space of both windows
             -- Which means that, we'd only set the height if the main window is a vertical split
-            height = (is_win_valid and (term_is_vertical and term_size or nil)) or (is_vertical and size or nil),
+            height = (is_win_valid and (term_is_vertical and term_size or nil))
+                or (is_vertical and size or nil),
             -- Symmetric for width
-            width = (is_win_valid and (not term_is_vertical and term_size or nil) or (not is_vertical and size or nil)),
+            width = (
+                is_win_valid and (not term_is_vertical and term_size or nil)
+                or (not is_vertical and size or nil)
+            ),
         })
 
         -- Restore fixed size

@@ -90,11 +90,10 @@ M.show = function()
 
         -- Sort expressions to keep a "stable" experience
         ---@type [string, dapview.ExpressionView][]
-        local expressions = vim.iter(state.watched_expressions)
-            :map(function(k, v)
-                return { k, v }
-            end)
-            :totable()
+        local expressions = vim.iter(state.watched_expressions):fold({}, function(acc, k, v)
+            acc[#acc + 1] = { k, v }
+            return acc
+        end)
 
         table.sort(
             expressions,
@@ -143,7 +142,13 @@ M.show = function()
 
             state.expression_views_by_line[line] = { expression = expression, view = view }
 
-            if err == nil and view.children ~= nil and view.expanded and response ~= nil and not view.pending then
+            if
+                err == nil
+                and view.children ~= nil
+                and view.expanded
+                and response ~= nil
+                and not view.pending
+            then
                 line = show_variables(view.children, response.variablesReference, line, 1)
             end
         end

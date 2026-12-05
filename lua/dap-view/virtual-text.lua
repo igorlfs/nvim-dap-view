@@ -18,7 +18,11 @@ end
 
 ---@param session dap.Session?
 M.clear_virtual_text = function(session)
-    if session and session.current_frame and require("dap-view.util.source").source_exists(session.current_frame) then
+    if
+        session
+        and session.current_frame
+        and require("dap-view.util.source").source_exists(session.current_frame)
+    then
         local fname = session.current_frame.source.path
         ---@cast fname string
         if vim.uv.fs_stat(fname) == nil then
@@ -123,7 +127,7 @@ M.virtual_text = function()
             end
         end)
 
-        ---@type {value: dap.Variable, presentationHint: string}[]
+        ---@type {value: dap.Variable, presentation_hint: string}[]
         local variables = {}
 
         for _, scope in ipairs(frame.scopes or {}) do
@@ -131,8 +135,8 @@ M.virtual_text = function()
                 local key = (lang == "php" or lang == "php_only") and v.name:gsub("^%$", "") or v.name
 
                 -- prefer "locals"
-                if not variables[key] or variables[key].presentationHint ~= "locals" then
-                    variables[key] = { value = v, presentationHint = scope.presentationHint }
+                if not variables[key] or variables[key].presentation_hint ~= "locals" then
+                    variables[key] = { value = v, presentation_hint = scope.presentationHint }
                 end
             end
         end

@@ -13,7 +13,7 @@
 ---@field caller dapview.Caller
 
 ---@class dapview.StackFrame : dap.StackFrame
----@field threadId integer
+---@field thread_id integer
 
 ---@class dapview.VariableView
 ---@field variable dap.Variable
