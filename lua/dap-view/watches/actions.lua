@@ -26,12 +26,14 @@ M.add_watch_expr = function(expr, default_expanded, append)
         return false
     end
 
+    local id = (append and 1 or -1) * state.expr_count
+
     if guard.expect_stopped(true) then
-        eval.evaluate_expression(expr, default_expanded, (append and 1 or -1) * state.expr_count)
+        eval.evaluate_expression(expr, default_expanded, id)
     else
         ---@type dapview.ExpressionView
         local pending_expression_view = {
-            id = state.expr_count,
+            id = id,
             updated = false,
             expanded = default_expanded,
             children = nil,
