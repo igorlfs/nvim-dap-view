@@ -930,16 +930,16 @@ horizontal layout:
                     return prev
                 end
 
-                return vim.tbl_count(vim.iter(wins)
-                    :filter(function(win)
-                        local buf = vim.api.nvim_win_get_buf(win)
-                        local valid_buftype =
-                            vim.tbl_contains({ "", "help", "prompt", "quickfix", "terminal" }, vim.bo[buf].buftype)
-                        local dapview_win = vim.w[win].dapview_win or vim.w[win].dapview_win_term
-                        return valid_buftype and not dapview_win
-                    end)
-                    :totable()) > 1 and "below" or "right"
-            end,
+                local eligible_wins = vim.tbl_filter(function(win)
+                    local buf = vim.api.nvim_win_get_buf(win)
+                    local valid_buftype =
+                        vim.tbl_contains({ "", "help", "prompt", "quickfix", "terminal" }, vim.bo[buf].buftype)
+                    local dapview_win = vim.w[win].dapview_win or vim.w[win].dapview_win_term
+                    return valid_buftype and not dapview_win
+                end, wins)
+
+                return vim.tbl_count(eligible_wins) > 1 and "below" or "right"
+        end,
             size = function(pos)
                 return pos == "below" and 0.25 or 0.5
             end,

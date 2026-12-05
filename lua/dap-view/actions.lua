@@ -296,7 +296,7 @@ M.navigate = function(opts)
     end
 
     -- We actually need to flatten the session, because sessions can be nested
-    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(winbar.is_view_enabled):totable()
+    local enabled_sections = vim.tbl_filter(winbar.is_view_enabled, setup.config.winbar.sections)
     local array = is_session and traversal.flatten_sessions(dap.sessions()) or enabled_sections
     local idx, sorted_keys = unpack(tables.index_of(array, is_session and session or state.current_section) or {})
 

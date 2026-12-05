@@ -13,40 +13,33 @@ M.update_exception_breakpoints_filters = function()
         return
     end
 
-    local filters = vim.iter(adapter_exception_options)
-        :filter(
-            ---@param x dapview.ExceptionsOption
-            function(x)
-                return x.enabled
+    ---@type string[]
+    local filters = vim.iter(adapter_exception_options):fold(
+        {},
+        ---@param acc string[]
+        ---@param x dapview.ExceptionsOption
+        function(acc, x)
+            if x.enabled then
+                acc[#acc + 1] = x.exception_filter.filter
             end
-        )
-        :map(
-            ---@param x dapview.ExceptionsOption
-            function(x)
-                return x.exception_filter.filter
-            end
-        )
-        :totable()
+            return acc
+        end
+    )
 
     ---@type table<string,dap.ExceptionFilterOptions>
     local exception_filter_options = state.exception_filter_options_by_adapter[state.current_adapter] or {}
 
     ---@type dap.ExceptionFilterOptions[]
-    local filter_options = vim.iter(exception_filter_options)
-        :filter(
-            ---@param exception_filter_option dap.ExceptionFilterOptions
-            function(_, exception_filter_option)
-                return vim.tbl_contains(filters, exception_filter_option.filterId)
+    local filter_options = vim.iter(exception_filter_options):fold(
+        {},
+        ---@param exception_filter_option dap.ExceptionFilterOptions
+        function(acc, _, exception_filter_option)
+            if vim.tbl_contains(filters, exception_filter_option.filterId) then
+                acc[#acc + 1] = exception_filter_option
             end
-        )
-        :map(
-            ---@param v dap.ExceptionFilterOptions
-            ---@return dap.ExceptionFilterOptions
-            function(_, v)
-                return v
-            end
-        )
-        :totable()
+            return acc
+        end
+    )
 
     coroutine.wrap(function()
         -- Apply exception breakpoints to all sessions, including children

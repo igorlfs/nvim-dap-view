@@ -198,14 +198,13 @@ dap.listeners.after.initialize[SUBSCRIPTION_ID] = function(session)
         state.exception_filter_options_by_adapter[state.current_adapter] = {}
     end
     if state.exceptions_options[adapter] == nil then
-        state.exceptions_options[adapter] = vim.iter(session.capabilities.exceptionBreakpointFilters or {})
-            :map(
-                ---@param filter dap.ExceptionBreakpointsFilter
-                function(filter)
-                    return { enabled = filter.default, exception_filter = filter }
-                end
-            )
-            :totable()
+        state.exceptions_options[adapter] = vim.tbl_map(
+            ---@param filter dap.ExceptionBreakpointsFilter
+            function(filter)
+                return { enabled = filter.default, exception_filter = filter }
+            end,
+            session.capabilities.exceptionBreakpointFilters or {}
+        )
     end
 end
 

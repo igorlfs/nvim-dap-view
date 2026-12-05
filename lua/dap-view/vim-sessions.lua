@@ -34,7 +34,7 @@ M.restore_state = function()
     state.current_section = vim.g[SESSION_VARIABLES["section"]]
 
     -- If config changes, the old session may no longer be enabled
-    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(winbar.is_view_enabled):totable()
+    local enabled_sections = vim.tbl_filter(winbar.is_view_enabled, setup.config.winbar.sections)
     if not vim.tbl_contains(enabled_sections, state.current_section) then
         state.current_section = setup.config.winbar.default_section
     end

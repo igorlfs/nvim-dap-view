@@ -56,14 +56,8 @@ M.show = function()
 
                 num_parts = #parts - 1
 
-                lengths[#lengths + 1] = vim.iter(parts)
-                    :map(
-                        ---@param part dapview.Content
-                        function(part)
-                            return #part.text
-                        end
-                    )
-                    :totable()
+                ---@param part dapview.Content
+                lengths[#lengths + 1] = vim.tbl_map(function(part) return #part.text end, parts)
 
                 table.insert(state.breakpoint_paths_by_line, relative_path)
                 table.insert(state.breakpoint_entries_by_line, entry)

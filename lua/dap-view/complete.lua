@@ -8,15 +8,9 @@ local ll = vim.log.levels
 ---@return string[]
 M.complete_sections = function(arg_lead)
     local winbar = require("dap-view.options.winbar")
-    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(winbar.is_view_enabled):totable()
-    return vim.iter(enabled_sections)
-        :filter(
-            ---@param section string
-            function(section)
-                return section:find(arg_lead or "") == 1
-            end
-        )
-        :totable()
+    local enabled_sections = vim.tbl_filter(winbar.is_view_enabled, setup.config.winbar.sections)
+    ---@param section string
+    return vim.tbl_filter(function(section) return section:find(arg_lead or "") == 1 end, enabled_sections)
 end
 
 ---@param text string

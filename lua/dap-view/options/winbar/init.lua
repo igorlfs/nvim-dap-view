@@ -148,7 +148,7 @@ M.set_winbar_opt = function()
 
         local win_width = api.nvim_win_get_width(state.winnr)
 
-        local enabled_sections = vim.iter(winbar.sections):filter(M.is_view_enabled):totable()
+        local enabled_sections = vim.tbl_filter(M.is_view_enabled, winbar.sections)
 
         for k, v in ipairs(enabled_sections) do
             local section = winbar.custom_sections[v] or winbar.base_sections[v]
@@ -215,7 +215,7 @@ M.refresh_winbar = function(new_view)
 end
 
 M.redraw_controls = function()
-    local enabled_sections = vim.iter(setup.config.winbar.sections):filter(M.is_view_enabled):totable()
+    local enabled_sections = vim.tbl_filter(M.is_view_enabled, setup.config.winbar.sections)
     -- This is awkward. There could be scenarios where only disabled views are defined.
     -- What should be shown, then?
     --

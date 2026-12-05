@@ -70,14 +70,13 @@ M.exclude_caller = function(line)
             return
         end
 
-        local filtered_excluded_frames = vim.iter(state.excluded_callers)
-            :filter(
-                ---@param c dapview.ExcludedCaller
-                function(c)
-                    return not util_.equal_frame(c.caller, caller_frame) and util_.equal_frame(c.target, target_frame)
-                end
-            )
-            :totable()
+        local filtered_excluded_frames = vim.tbl_filter(
+            ---@param c dapview.ExcludedCaller
+            function(c)
+                return not util_.equal_frame(c.caller, caller_frame) and util_.equal_frame(c.target, target_frame)
+            end,
+            state.excluded_callers
+        )
 
         local duplicate = #filtered_excluded_frames ~= #state.excluded_callers
 

@@ -180,14 +180,8 @@ M.show = function()
 
                         num_parts = #format - 1
 
-                        lengths[#lengths + 1] = vim.iter(format)
-                            :map(
-                                ---@param part dapview.Content
-                                function(part)
-                                    return #part.text
-                                end
-                            )
-                            :totable()
+                        ---@param part dapview.Content
+                        lengths[#lengths + 1] = vim.tbl_map(function(part) return #part.text end, format)
 
                         row_offsets[#row_offsets + 1] = row_offset
 

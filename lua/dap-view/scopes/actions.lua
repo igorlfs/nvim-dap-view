@@ -65,14 +65,8 @@ M.expand_or_collapse = function(line)
 
     if scope then
         if vim.tbl_contains(state.collapsed_scopes, scope) then
-            state.collapsed_scopes = vim.iter(state.collapsed_scopes)
-                :filter(
-                    ---@param s string
-                    function(s)
-                        return s ~= scope
-                    end
-                )
-                :totable()
+            ---@param s string
+            state.collapsed_scopes = vim.tbl_filter(function(s) return s ~= scope end, state.collapsed_scopes)
         else
             table.insert(state.collapsed_scopes, scope)
         end

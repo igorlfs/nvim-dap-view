@@ -34,13 +34,9 @@ M.get_trimmed_selection = function()
     lines[#lines] = string.sub(lines[#lines], 1, finish_col)
 
     -- Trim to simplify final expression
-    local trimmed_lines = vim.iter(lines)
-        :map(function(line)
-            return vim.trim(line)
-        end)
-        :fold("", function(acc, line)
-            return acc .. line
-        end)
+    ---@param acc string
+    ---@param line string
+    local trimmed_lines = vim.iter(lines):fold("", function(acc, line) return acc .. vim.trim(line) end)
 
     return trimmed_lines
 end
