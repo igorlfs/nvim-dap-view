@@ -116,6 +116,7 @@ return {
         },
         breakpoints = {
             delete_breakpoint = "d",
+            toggle_breakpoint = "i",
             set_condition = "s",
             set_log_message = "m",
             jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
@@ -130,6 +131,8 @@ return {
         },
     },
     icons = {
+        breakpoint = "●",
+        pending = "",
         collapsed = "󰅂 ",
         disabled = "",
         disconnect = "",

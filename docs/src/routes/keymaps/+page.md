@@ -25,6 +25,9 @@ Keymaps are configurable. Check the [config](configuration) page for details.
 | **Breakpoints**                                       |
 | `<CR>` | Jump to a breakpoint                         |
 |    `d` | Delete a breakpoint                          |
+|    `s` | Set breakpoint condition                     |
+|    `m` | Set breakpoint log message                   |
+|    `i` | Toggle (deactivate) a breakpoint             |
 | **Watches**                                           |
 | `<CR>` | Expand or collapse a variable or expression  |
 |    `a` | Append an expression                         |

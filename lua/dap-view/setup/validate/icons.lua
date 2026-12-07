@@ -5,6 +5,7 @@ local validate = require("dap-view.setup.validate.util").validate
 ---@param config dapview.IconsConfig
 function M.validate(config)
     validate("icons", {
+        breakpoint = { config.breakpoint, "string" },
         pending = { config.pending, "string" },
         collapsed = { config.collapsed, "string" },
         disabled = { config.disabled, "string" },

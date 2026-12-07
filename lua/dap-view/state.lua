@@ -8,6 +8,12 @@
 ---@field column integer
 ---@field name string
 
+---@class dapview.Breakpoint : dap.bp
+---@field disabled_extmark_id integer
+
+---@class dapview.BreakpointStore : dap.bp
+---@field filename string
+
 ---@class dapview.ExcludedCaller
 ---@field target dapview.Caller
 ---@field caller dapview.Caller
@@ -63,6 +69,7 @@
 ---@field frames_by_line table<integer, dapview.StackFrame>
 ---@field frame_paths_by_frame_id table<integer, string>
 ---@field frame_line_by_frame_id table<integer, integer>
+---@field disabled_breakpoint_entries table<integer,dapview.Breakpoint[]>
 ---@field breakpoint_paths_by_line string[]
 ---@field breakpoint_entries_by_line dap.bp[]
 ---@field expression_views_by_line table<integer, {expression: string, view: dapview.ExpressionView}>
@@ -103,6 +110,7 @@ local M = {
     frames_by_line = {},
     frame_paths_by_frame_id = {},
     frame_line_by_frame_id = {},
+    disabled_breakpoint_entries = {},
     breakpoint_paths_by_line = {},
     breakpoint_entries_by_line = {},
     expression_views_by_line = {},

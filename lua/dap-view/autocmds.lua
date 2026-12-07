@@ -103,3 +103,9 @@ api.nvim_create_autocmd("CursorMoved", {
         end
     end,
 })
+
+api.nvim_create_autocmd("BufUnload", {
+    callback = function(args)
+        state.disabled_breakpoint_entries[args.buf] = nil
+    end,
+})

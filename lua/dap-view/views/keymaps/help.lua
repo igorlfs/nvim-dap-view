@@ -45,6 +45,9 @@ M.show_help = function()
 ### Breakpoints
  `<CR>`  Jump to a breakpoint. Use `<C-w><CR>` to force a specific behavior.
     `d`  Delete a breakpoint
+    `s`  Set breakpoint condition
+    `m`  Set breakpoint log message
+    `i`  Toggle (deactivate) a breakpoint
 ### Watches
  `<CR>`  Expand or collapse a variable or expression
     `a`  Append an expression
@@ -78,7 +81,7 @@ M.show_help = function()
 
     local split_content = vim.split(content, "\n")
 
-    local help_buf, help_win = create_win(#split_content)
+    local help_buf, help_win = create_win(math.min(#split_content, vim.o.lines - 3))
 
     keymap(
         setup.config.keymaps.help.quit,

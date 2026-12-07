@@ -13,6 +13,7 @@ local SESSION_VARIABLES = {
     section = "DapviewSection",
     expr_count = "DapviewExprCount",
     watches = "DapviewWatches",
+    disabled_breakpoints = "DapviewDisabledBreakpoints",
 }
 
 M.save_state = function()
@@ -25,6 +26,24 @@ M.save_state = function()
     -- From :h 'sessionoptions', only string and number variables are stored
     -- No bother, converting to a string and back seems fine
     vim.g[SESSION_VARIABLES["watches"]] = vim.json.encode(state.watched_expressions)
+
+    local breakpoints = {}
+
+    for buf, buf_breakpoints in pairs(state.disabled_breakpoint_entries) do
+        local fname = api.nvim_buf_get_name(buf)
+
+        for _, breakpoint in ipairs(buf_breakpoints) do
+            breakpoints[#breakpoints + 1] = {
+                filename = fname,
+                line = breakpoint.line,
+                condition = breakpoint.condition,
+                logMessage = breakpoint.logMessage,
+                hitCondition = breakpoint.hitCondition,
+            }
+        end
+    end
+
+    vim.g[SESSION_VARIABLES["disabled_breakpoints"]] = vim.json.encode(breakpoints)
 end
 
 -- This could be exposed, so people could force restoring the state
@@ -42,6 +61,51 @@ M.restore_state = function()
     state.expr_count = vim.g[SESSION_VARIABLES["expr_count"]] or 0
 
     state.watched_expressions = vim.json.decode(vim.g[SESSION_VARIABLES["watches"]] or "{}") or {}
+
+    if vim.g[SESSION_VARIABLES["disabled_breakpoints"]] == nil then
+        return
+    end
+
+    local breakpoints = vim.json.decode(vim.g[SESSION_VARIABLES["disabled_breakpoints"]] or "{}")
+
+    ---@type table<string,integer>
+    local bufs_by_name = {}
+
+    for _, buf in ipairs(api.nvim_list_bufs()) do
+        local buf_name = api.nvim_buf_get_name(buf)
+        bufs_by_name[buf_name] = buf
+    end
+
+    ---@cast breakpoints dapview.BreakpointStore[]
+
+    for _, breakpoint in ipairs(breakpoints) do
+        local buf = bufs_by_name[breakpoint.filename]
+
+        if buf == nil then
+            buf = vim.fn.bufadd(breakpoint.filename)
+            bufs_by_name[breakpoint.filename] = buf
+        end
+
+        if buf and api.nvim_buf_is_valid(buf) then
+            if state.disabled_breakpoint_entries[buf] == nil then
+                state.disabled_breakpoint_entries[buf] = {}
+            end
+
+            local disabled_bp = vim.deepcopy(breakpoint, true)
+
+            local id = api.nvim_buf_set_extmark(buf, globals.NAMESPACE_BP, breakpoint.line - 1, 0, {
+                sign_text = setup.config.icons.breakpoint,
+                sign_hl_group = "NvimDapViewVirtualText",
+            })
+
+            disabled_bp.buf = buf
+            disabled_bp.filename = nil
+            ---@cast disabled_bp dapview.Breakpoint
+            disabled_bp.disabled_extmark_id = id
+
+            table.insert(state.disabled_breakpoint_entries[buf], disabled_bp)
+        end
+    end
 end
 
 M.load_session_hook = function()

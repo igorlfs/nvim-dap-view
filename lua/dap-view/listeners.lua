@@ -114,7 +114,12 @@ dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
     require("dap-view.exceptions").update_exception_breakpoints_filters()
 end
 
-dap.listeners.after.setBreakpoints[SUBSCRIPTION_ID] = function()
+dap.listeners.after.setBreakpoints[SUBSCRIPTION_ID] = function(_, _, payload)
+    -- when (manually) enabling a breakpoint, we must delete the stale disabled entries
+    if payload then
+        require("dap-view.breakpoints").clear_stale_disabled_bps(payload)
+    end
+
     if state.current_section == "breakpoints" then
         require("dap-view.views").switch_to_view("breakpoints")
     end

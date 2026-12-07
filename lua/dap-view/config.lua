@@ -33,6 +33,7 @@ local M = {}
 ---@alias dapview.DefaultIcons dapview.DefaultButton | "pause"
 
 ---@class dapview.IconsConfig
+---@field breakpoint string
 ---@field pending string
 ---@field collapsed string
 ---@field disabled string
@@ -133,6 +134,7 @@ local M = {}
 ---@class dapview.BreakpointsKeymapsConfig
 ---@field jump_to_breakpoint dapview.Keymap
 ---@field delete_breakpoint dapview.Keymap
+---@field toggle_breakpoint dapview.Keymap
 ---@field set_condition dapview.Keymap
 ---@field set_log_message dapview.Keymap
 ---@field force_jump dapview.Keymap
@@ -275,6 +277,7 @@ M.config = {
         },
         breakpoints = {
             delete_breakpoint = "d",
+            toggle_breakpoint = "i",
             set_condition = "s",
             set_log_message = "m",
             jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
@@ -289,6 +292,7 @@ M.config = {
         },
     },
     icons = {
+        breakpoint = "●",
         pending = "",
         collapsed = "󰅂 ",
         disabled = "",

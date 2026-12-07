@@ -16,9 +16,24 @@ M.show = function()
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         local breakpoints = require("dap.breakpoints").get()
 
+        ---@type table<integer,(dap.bp|dapview.Breakpoint)[]>
+        local all_breakpoints = {}
+        for buf, bps in pairs(breakpoints) do
+            all_breakpoints[buf] = bps
+        end
+        for buf, bps in pairs(state.disabled_breakpoint_entries) do
+            if all_breakpoints[buf] == nil then
+                all_breakpoints[buf] = {}
+            end
+
+            for _, v in ipairs(bps) do
+                table.insert(all_breakpoints[buf], v)
+            end
+        end
+
         local line = 0
 
-        if views.cleanup_view(vim.tbl_isempty(breakpoints), "No breakpoints") then
+        if views.cleanup_view(vim.tbl_isempty(all_breakpoints), "No breakpoints") then
             return
         end
 
@@ -35,23 +50,38 @@ M.show = function()
 
         local num_parts = 0
 
-        ---@type table<integer, {condition: string?, log_message: string?}>
+        ---@type table<integer, {condition: string?, log_message: string?, disabled: boolean}>
         local metadata = {}
 
-        for buf, buf_entries in pairs(breakpoints) do
+        for buf, buf_entries in pairs(all_breakpoints) do
             local filename = api.nvim_buf_get_name(buf)
             local relative_path = vim.fn.fnamemodify(filename, ":.")
 
+            table.sort(
+                buf_entries,
+                function(a, b)
+                    return a.buf < b.buf or (a.buf == b.buf and a.line < b.line)
+                end
+            )
+
             for _, entry in pairs(buf_entries) do
-                metadata[line] = { condition = entry.condition, log_message = entry.logMessage }
+                metadata[line] = {
+                    condition = entry.condition,
+                    log_message = entry.logMessage,
+                    disabled = entry.disabled_extmark_id ~= nil,
+                }
 
                 local buf_lines = api.nvim_buf_get_lines(buf, entry.line - 1, entry.line, true)
                 local text = table.concat(buf_lines, "\n")
 
-                local parts = setup.config.render.breakpoints.format(text, tostring(entry.line), relative_path)
+                local parts =
+                    setup.config.render.breakpoints.format(text, tostring(entry.line), relative_path)
 
                 for _, p in ipairs(parts) do
-                    assert(not p.separator or #p.separator == 1, "Separator length must not exceeed 1 character")
+                    assert(
+                        not p.separator or #p.separator == 1,
+                        "Separator length must not exceeed 1 character"
+                    )
                 end
 
                 num_parts = #parts - 1
@@ -73,21 +103,26 @@ M.show = function()
                 util.set_lines(state.bufnr, line, line, false, { content })
 
                 local hl_init = 0
-                for _, p in ipairs(parts) do
-                    if p.hl then
-                        local hl_end = hl_init + #p.text
 
-                        if type(p.hl) == "string" then
-                            ---@cast p {hl: string}
-                            hl.hl_range(p.hl, { line, hl_init }, { line, hl_end })
-                        else
-                            treesitter.copy_highlights(buf, entry.line - 1, line, hl_init)
-                            extmarks.copy_extmarks(buf, entry.line - 1, line, hl_init)
+                if entry.disabled_extmark_id then
+                    hl.hl_range("VirtualText", { line, 0 }, { line, -1 })
+                else
+                    for _, p in ipairs(parts) do
+                        if p.hl then
+                            local hl_end = hl_init + #p.text
+
+                            if type(p.hl) == "string" then
+                                ---@cast p {hl: string}
+                                hl.hl_range(p.hl, { line, hl_init }, { line, hl_end })
+                            else
+                                treesitter.copy_highlights(buf, entry.line - 1, line, hl_init)
+                                extmarks.copy_extmarks(buf, entry.line - 1, line, hl_init)
+                            end
+
+                            hl.hl_range("Separator", { line, hl_end }, { line, hl_end + 1 })
+
+                            hl_init = hl_init + #p.text + 1
                         end
-
-                        hl.hl_range("Separator", { line, hl_end }, { line, hl_end + 1 })
-
-                        hl_init = hl_init + #p.text + 1
                     end
                 end
 
@@ -100,14 +135,13 @@ M.show = function()
             local virtual_lines = {}
 
             if v.condition then
-                virtual_lines[1] = { { string.format("Condition: %s", v.condition), "NvimDapViewWatchUpdated" } }
+                local cond_hl = v.disabled and "NvimDapViewVirtualText" or "NvimDapViewWatchUpdated"
+                virtual_lines[1] = { { string.format("Condition: %s", v.condition), cond_hl } }
             end
 
             if v.log_message then
-                table.insert(
-                    virtual_lines,
-                    { { string.format("Log Message: %s", v.log_message), "NvimDapViewWatchPending" } }
-                )
+                local log_hl = v.disabled and "NvimDapViewVirtualText" or "NvimDapViewWatchPending"
+                table.insert(virtual_lines, { { string.format("Log Message: %s", v.log_message), log_hl } })
             end
 
             if #virtual_lines > 0 then

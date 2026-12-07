@@ -8,6 +8,12 @@ return {
         end,
         desc = "delete breakpoint",
     },
+    toggle_breakpoint = {
+        action = function()
+            trigger.at_cursor(require("dap-view.breakpoints.actions").toggle)
+        end,
+        desc = "disable breakpoint",
+    },
     set_condition = {
         action = function()
             trigger.at_cursor(require("dap-view.breakpoints.actions").set_condition)
@@ -28,9 +34,14 @@ return {
     },
     force_jump = {
         action = function()
-            trigger.at_cursor(function(line)
-                require("dap-view.views.windows").force_jump(line, require("dap-view.breakpoints.actions").jump)
-            end)
+            trigger.at_cursor(
+                function(line)
+                    require("dap-view.views.windows").force_jump(
+                        line,
+                        require("dap-view.breakpoints.actions").jump
+                    )
+                end
+            )
         end,
         desc = "force jump",
     },
