@@ -13,8 +13,7 @@ Whenever this page refers to a "session", it is referring to a _vim session_, ex
 
 - The selected "view" (section)
 - The full state of **watched expressions**, including expansions of variables
-
-In addition to that, you can also restore **breakpoints**, by leveraging [`persistent-breakpoints.nvim`](https://github.com/Weissle/persistent-breakpoints.nvim). Alternatively, some "session managers" support this feature out of the box (such as [`possession.nvim`](https://github.com/jedrzejboczar/possession.nvim)).
+- _Disabled_ (inactive) **breakpoints**, including their conditions
 
 Other data, such as the active **DAP** sessions and their stack traces are considered "ephemeral" and are **not restored**.
 

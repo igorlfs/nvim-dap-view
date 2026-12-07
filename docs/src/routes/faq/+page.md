@@ -31,16 +31,6 @@ return {
 
 You can use commas to define fallback behavior (e.g., `"useopen,newtab"` creates a new tab if the buffer is not found). If there's no match even for the fallback behavior, `nvim-dap-view` just opens a top-level split. See [advanced 'switchbuf'](advanced-switchbuf) if the default options do not fulfill your needs.
 
-## Why is `nvim-dap` overriding one of the `nvim-dap-view`'s windows when the program stops?
+## Why is the "breakpoints view" not updated when there's no active session?
 
-When `windows.terminal.position` is set to `right`, the main window may be used to display the current frame, because `nvim-dap` has its own internal `switchbuf` setting (see `:help 'switchbuf'`), which defaults to the global `switchbuf` option. A common solution is to set `nvim-dap`'s `switchbuf` to another value. For instance:
-
-```lua
--- Don't change focus if the window is visible,
--- otherwise jump to the first window (from any tab) containing the buffer
---
--- If no window contains the buffer, create a new tab
---
--- See :help dap-defaults to learn more
-require("dap").defaults.fallback.switchbuf = "usevisible,usetab,newtab"
-```
+`nvim-dap` does not offer a mechanism to detect when breakpoints are set when there's no ongoing session. This may also cause duplicate breakpoints to be shwown when there's no session. In particular, this happens when activating an inactive breakpoint, where both states will be shown (when the session starts, the breakpoint is enabled and the inactive copy is wiped).

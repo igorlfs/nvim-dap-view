@@ -43,10 +43,6 @@ export const sidebar = {
                     title: 'Keymaps',
                     to: '/keymaps',
                 },
-                {
-                    title: 'Known Issues',
-                    to: '/known-issues',
-                },
             ]
         },
         {

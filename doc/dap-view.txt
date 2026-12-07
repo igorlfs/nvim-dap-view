@@ -1033,6 +1033,7 @@ internal state. Currently, the following data is restored:
 
 - The selected "view" (section)
 - The full state of watched expressions, including expansions of variables
+- Disabled (inactive) breakpoints, including their conditions
 
 Setup ~
 
