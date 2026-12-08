@@ -30,7 +30,7 @@ local actually_set_breakpoints = function(buf)
     return sessions
 end
 
----@param entry dap.bp
+---@param entry dap.bp|dapview.Breakpoint
 ---@param log boolean
 local set = function(entry, log)
     local default = entry.condition
@@ -61,17 +61,27 @@ local set = function(entry, log)
             log_message = input
         end
 
-        -- UI only, doesn't affect ongoing session
-        require("dap.breakpoints").set({
-            condition = condition,
-            log_message = log_message,
-            hit_condition = entry.hitCondition,
-        }, entry.buf, entry.line)
+        if entry.disabled_extmark_id then
+            if log then
+                entry.logMessage = input
+            else
+                entry.condition = input
+            end
 
-        local sessions = actually_set_breakpoints(entry.buf)
-
-        if vim.tbl_isempty(sessions) then
             require("dap-view.views").switch_to_view("breakpoints")
+        else
+            -- UI only, doesn't affect ongoing session
+            require("dap.breakpoints").set({
+                condition = condition,
+                log_message = log_message,
+                hit_condition = entry.hitCondition,
+            }, entry.buf, entry.line)
+
+            local sessions = actually_set_breakpoints(entry.buf)
+
+            if vim.tbl_isempty(sessions) then
+                require("dap-view.views").switch_to_view("breakpoints")
+            end
         end
     end)
 end
@@ -92,7 +102,7 @@ M.toggle = function(line)
     local buf = entry.buf
     local lnum = entry.line
 
-    for i, bp in pairs(state.disabled_breakpoint_entries[buf] or {}) do
+    for i, bp in ipairs(state.disabled_breakpoint_entries[buf] or {}) do
         if bp.line == lnum then
             -- UI only, doesn't affect ongoing session
             require("dap.breakpoints").set({
@@ -146,13 +156,41 @@ end
 M.remove = function(line)
     local entry = state.breakpoint_entries_by_line[line]
 
-    -- UI only, doesn't affect ongoing session
-    require("dap.breakpoints").remove(entry.buf, entry.line)
+    local buf = entry.buf
 
-    local sessions = actually_set_breakpoints(entry.buf)
+    local inactive = state.disabled_breakpoint_entries[buf]
 
-    if vim.tbl_isempty(sessions) then
+    ---@type integer?
+    local entry_inactive_idx = nil
+
+    for idx, v in ipairs(inactive or {}) do
+        if v.line == entry.line then
+            entry_inactive_idx = idx
+            break
+        end
+    end
+
+    if entry_inactive_idx then
+        api.nvim_buf_del_extmark(buf, ns, inactive[entry_inactive_idx].disabled_extmark_id)
+
+        table.remove(inactive, entry_inactive_idx)
+
+        if vim.tbl_isempty(inactive) then
+            -- The table must be cleaned to avoid rendering bugs
+            state.disabled_breakpoint_entries[buf] = nil
+        end
+
+        -- This will never fire `setBreakpoints`, so it's never redundant to call
         require("dap-view.views").switch_to_view("breakpoints")
+    else
+        -- UI only, doesn't affect ongoing session
+        require("dap.breakpoints").remove(buf, entry.line)
+
+        local sessions = actually_set_breakpoints(buf)
+
+        if vim.tbl_isempty(sessions) then
+            require("dap-view.views").switch_to_view("breakpoints")
+        end
     end
 end
 
