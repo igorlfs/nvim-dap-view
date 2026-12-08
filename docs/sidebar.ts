@@ -66,6 +66,10 @@ export const sidebar = {
                     to: '/custom-views'
                 },
                 {
+                    title: `"Debug Mode"`,
+                    to: '/debug-mode',
+                },
+                {
                     title: "Dynamic Layout",
                     to: '/dynamic-layout',
                 },
