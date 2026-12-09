@@ -81,7 +81,7 @@ M.show = function()
                         condition_description or nil,
                     },
                 },
-                virt_lines_overflow = "wrap",
+                virt_lines_overflow = globals.HAS_0_13 and "wrap" or "scroll",
             })
         end
 

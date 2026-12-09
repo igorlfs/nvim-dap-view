@@ -147,7 +147,7 @@ M.show = function()
             if #virtual_lines > 0 then
                 api.nvim_buf_set_extmark(state.bufnr, globals.NAMESPACE, i, 0, {
                     virt_lines = virtual_lines,
-                    virt_lines_overflow = "wrap",
+                    virt_lines_overflow = globals.HAS_0_13 and "wrap" or "scroll",
                 })
             end
         end
