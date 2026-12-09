@@ -17,6 +17,12 @@ local function broadcast(lsessions, fn)
     end
 end
 
+---@param entry dap.bp|dapview.Breakpoint|dapview.ExtraBreakpointEntry
+---@return boolean
+local function is_extra(entry)
+    return entry.parts ~= nil
+end
+
 ---@param buf integer
 local actually_set_breakpoints = function(buf)
     local breakpoints = require("dap.breakpoints").get(buf)
@@ -30,9 +36,15 @@ local actually_set_breakpoints = function(buf)
     return sessions
 end
 
----@param entry dap.bp|dapview.Breakpoint
+---@param entry dap.bp|dapview.Breakpoint|dapview.ExtraBreakpointEntry
 ---@param log boolean
 local set = function(entry, log)
+    -- Extra breakpoints don't map back to `nvim-dap` breakpoints, so there is
+    -- nothing to update in the session.
+    if is_extra(entry) then
+        return
+    end
+
     local default = entry.condition
     if log then
         default = entry.logMessage
@@ -89,7 +101,22 @@ end
 ---@param line integer
 ---@param switchbuffun? dapview.SwitchBufFun
 M.jump = function(line, switchbuffun)
-    local lnum = state.breakpoint_entries_by_line[line].line
+    local entry = state.breakpoint_entries_by_line[line]
+    if not entry then
+        return
+    end
+
+    -- Extra breakpoints with a location are jumped to like regular ones
+    if is_extra(entry) then
+        if not (entry.path and entry.lnum) then
+            return
+        end
+
+        util.jump_to_location(entry.path, entry.lnum, nil, switchbuffun)
+        return
+    end
+
+    local lnum = entry.line
     local path = state.breakpoint_paths_by_line[line]
 
     util.jump_to_location(path, lnum, nil, switchbuffun)
@@ -98,6 +125,14 @@ end
 ---@param line integer
 M.toggle = function(line)
     local entry = state.breakpoint_entries_by_line[line]
+    if not entry then
+        return
+    end
+
+    -- Extra breakpoints are managed by whoever provided them
+    if is_extra(entry) then
+        return
+    end
 
     local buf = entry.buf
     local lnum = entry.line
@@ -155,6 +190,17 @@ end
 ---@param line integer
 M.remove = function(line)
     local entry = state.breakpoint_entries_by_line[line]
+    if not entry then
+        return
+    end
+
+    -- Extra breakpoints are deleted by their own callback, if any
+    if is_extra(entry) then
+        if entry.remove then
+            entry.remove()
+        end
+        return
+    end
 
     local buf = entry.buf
 

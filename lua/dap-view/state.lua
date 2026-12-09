@@ -71,7 +71,7 @@
 ---@field frame_line_by_frame_id table<integer, integer>
 ---@field disabled_breakpoint_entries table<integer,dapview.Breakpoint[]>
 ---@field breakpoint_paths_by_line string[]
----@field breakpoint_entries_by_line (dap.bp|dapview.Breakpoint)[]
+---@field breakpoint_entries_by_line (dap.bp|dapview.Breakpoint|dapview.ExtraBreakpointEntry)[]
 ---@field expression_views_by_line table<integer, {expression: string, view: dapview.ExpressionView}>
 ---@field variable_views_by_line table<integer, {parent_reference: number, parent_line: integer, view: dapview.VariableView}>
 ---@field sessions_by_line table<integer, dap.Session>

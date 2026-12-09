@@ -184,6 +184,8 @@ return {
             end,
             -- Align columns
             align = false,
+            -- Optional list of breakpoints not tracked by nvim-dap, see the "Custom Formatting" page
+            get_extra = nil,
         },
     },
     -- Requires neovim 0.12+

@@ -266,6 +266,9 @@ You don't have to copy and paste these options. Use them as a reference.
                 end,
                 -- Align columns
                 align = false,
+                -- Optional list of breakpoints not tracked by nvim-dap, see the
+                -- "Custom Formatting" section
+                get_extra = nil,
             },
         },
         -- Requires neovim 0.12+
@@ -813,6 +816,44 @@ Example:
                 end,
                 -- Alignment enjoyer
                 align = true,
+            },
+        },
+    }
+
+Extra breakpoints ~
+
+Not every breakpoint is tracked by nvim-dap (e.g. DAP adapters that support
+function, data or instruction breakpoints). `get_extra` may return a list of
+entries rendered alongside the regular breakpoints:
+
+    get_extra = function()
+        return {
+            {
+                -- Required, rendered the same way as a `format` result
+                parts = { { text = "fn foo", hl = "FileName" } },
+                -- Optional, used by the jump action
+                path = "lua/foo.lua",
+                lnum = 42,
+                -- Optional, used to copy treesitter highlights from, if set
+                bufnr = 1,
+                -- Optional, called by the delete action
+                remove = function() end,
+            },
+        }
+    end,
+
+Entries without `path`/`lnum` are shown, but cannot be jumped to. Unlike
+regular breakpoints, entries can be neither toggled nor given a condition or
+log message, since those are owned by nvim-dap.
+
+Example:
+    >lua
+    return {
+        render = {
+            breakpoints = {
+                get_extra = function()
+                    return require("my-adapter").list_breakpoints()
+                end,
             },
         },
     }

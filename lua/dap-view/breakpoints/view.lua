@@ -16,6 +16,21 @@ M.show = function()
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         local breakpoints = require("dap.breakpoints").get()
 
+        ---@type dapview.ExtraBreakpointEntry[]
+        local extra = {}
+        local get_extra = setup.config.render.breakpoints.get_extra
+        if get_extra then
+            local ok, result = pcall(get_extra)
+            if ok and type(result) == "table" then
+                extra = result
+            elseif not ok then
+                vim.notify(
+                    string.format("render.breakpoints.get_extra failed: %s", result),
+                    vim.log.levels.ERROR
+                )
+            end
+        end
+
         ---@type table<integer,(dap.bp|dapview.Breakpoint)[]>
         local all_breakpoints = {}
         for buf, bps in pairs(breakpoints) do
@@ -33,7 +48,8 @@ M.show = function()
 
         local line = 0
 
-        if views.cleanup_view(vim.tbl_isempty(all_breakpoints), "No breakpoints") then
+        local empty = vim.tbl_isempty(all_breakpoints) and #extra == 0
+        if views.cleanup_view(empty, "No breakpoints") then
             return
         end
 
@@ -130,6 +146,60 @@ M.show = function()
             end
         end
 
+        -- Extra breakpoints provided by `render.breakpoints.get_extra`
+        for _, entry in ipairs(extra) do
+            local parts = entry.parts or {}
+
+            for _, p in ipairs(parts) do
+                assert(not p.separator or #p.separator == 1, "Separator length must not exceeed 1 character")
+            end
+
+            lengths[#lengths + 1] = vim.iter(parts)
+                :map(
+                    ---@param part dapview.Content
+                    function(part)
+                        return #part.text
+                    end
+                )
+                :totable()
+
+            -- Extra breakpoints without a location have no path; keep a placeholder
+            -- so line indices stay aligned with `breakpoint_entries_by_line`.
+            table.insert(state.breakpoint_paths_by_line, entry.path or "")
+            table.insert(state.breakpoint_entries_by_line, entry)
+
+            local content = ""
+            for k, p in ipairs(parts) do
+                content = content .. p.text
+                if k ~= #parts then
+                    content = content .. (p.separator or "|")
+                end
+            end
+
+            util.set_lines(state.bufnr, line, line, false, { content })
+
+            local hl_init = 0
+            for _, p in ipairs(parts) do
+                if p.hl then
+                    local hl_end = hl_init + #p.text
+
+                    if type(p.hl) == "string" then
+                        ---@cast p {hl: string}
+                        hl.hl_range(p.hl, { line, hl_init }, { line, hl_end })
+                    elseif entry.bufnr and entry.lnum then
+                        treesitter.copy_highlights(entry.bufnr, entry.lnum - 1, line, hl_init)
+                        extmarks.copy_extmarks(entry.bufnr, entry.lnum - 1, line, hl_init)
+                    end
+
+                    hl.hl_range("Separator", { line, hl_end }, { line, hl_end + 1 })
+
+                    hl_init = hl_init + #p.text + 1
+                end
+            end
+
+            line = line + 1
+        end
+
         for i, v in pairs(metadata) do
             ---@type [string,string][][]
             local virtual_lines = {}
@@ -153,7 +223,21 @@ M.show = function()
         end
 
         if setup.config.render.breakpoints.align then
-            require("dap-view.util.align").align(num_parts, lengths)
+            -- Alignment assumes every row has the same number of parts. Extra breakpoints
+            -- may render fewer parts (e.g. instruction breakpoints), so only align when
+            -- the shape is uniform.
+            local uniform = true
+            local first_len = lengths[1] and #lengths[1] or 0
+            for _, l in ipairs(lengths) do
+                if #l ~= first_len then
+                    uniform = false
+                    break
+                end
+            end
+
+            if uniform then
+                require("dap-view.util.align").align(num_parts, lengths)
+            end
         end
 
         -- Clear previous content

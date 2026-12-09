@@ -86,9 +86,18 @@ local M = {}
 ---@class dapview.HoverConfig
 ---@field border? string|string[] Override `winborder` in the hover window
 
+---@class dapview.ExtraBreakpointEntry
+---@field parts dapview.Content[] Pre-rendered content parts
+---@field path? string Path used for jumping
+---@field lnum? integer Line number used for jumping
+---@field bufnr? integer Buffer used to copy highlights from, when `path`/`lnum` are set
+---@field remove? fun() Delete callback, called when deleting the breakpoint
+
 ---@class dapview.RenderBreakpointsConfig
 ---@field format fun(line: string, lnum: string, path: string): dapview.Content[]
 ---@field align boolean
+---@field get_extra? fun(): dapview.ExtraBreakpointEntry[] Optional hook to list breakpoints
+-- not tracked by `nvim-dap` (e.g. function/data breakpoints)
 
 ---@class dapview.RenderThreadsConfig
 ---@field format fun(name: string, lnum: string, path: string): dapview.Content[]
@@ -337,6 +346,7 @@ M.config = {
                 }
             end,
             align = false,
+            get_extra = nil,
         },
     },
     virtual_text = {
