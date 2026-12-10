@@ -216,6 +216,31 @@ dap.listeners.after.initialize[SUBSCRIPTION_ID] = function(session)
     end
 end
 
+-- Adapters may change their exception filters after initializing (e.g., codelldb on launch)
+dap.listeners.after.event_capabilities[SUBSCRIPTION_ID] = function(session)
+    local adapter = session.config.type
+
+    ---@type table<string,boolean>
+    local enabled = {}
+    for _, option in ipairs(state.exceptions_options[adapter] or {}) do
+        enabled[option.exception_filter.filter] = option.enabled
+    end
+
+    state.exceptions_options[adapter] = vim.tbl_map(
+        ---@param filter dap.ExceptionBreakpointsFilter
+        function(filter)
+            local is_enabled = enabled[filter.filter]
+            if is_enabled == nil then
+                is_enabled = filter.default
+            end
+            return { enabled = is_enabled, exception_filter = filter }
+        end,
+        session.capabilities.exceptionBreakpointFilters or {}
+    )
+
+    refresher.refresh_session_based_views()
+end
+
 -- The debuggee has terminated
 dap.listeners.after.event_terminated[SUBSCRIPTION_ID] = function(session)
     refresher.refresh_session_based_views()
