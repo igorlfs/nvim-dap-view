@@ -114,6 +114,36 @@ dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
     require("dap-view.exceptions").update_exception_breakpoints_filters()
 end
 
+dap.listeners.after.event_capabilities[SUBSCRIPTION_ID] = function(session, payload)
+    local adapter = session.config.type
+
+    local filters = payload.capabilities.exceptionBreakpointFilters
+
+    if filters then
+        ---@type table<string,boolean>
+        local is_filter_enabled = {}
+        for _, option in ipairs(state.exceptions_options[adapter] or {}) do
+            is_filter_enabled[option.exception_filter.filter] = option.enabled
+        end
+
+        state.exceptions_options[adapter] = vim.tbl_map(
+            ---@param filter dap.ExceptionBreakpointsFilter
+            function(filter)
+                local enabled = is_filter_enabled[filter.filter]
+                if enabled == nil then
+                    enabled = filter.default
+                end
+
+                return {
+                    enabled = enabled,
+                    exception_filter = filter,
+                }
+            end,
+            filters
+        )
+    end
+end
+
 dap.listeners.after.setBreakpoints[SUBSCRIPTION_ID] = function(_, _, payload)
     -- when (manually) enabling a breakpoint, we must delete the stale disabled entries
     if payload then
