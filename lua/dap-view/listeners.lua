@@ -74,7 +74,11 @@ dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
     vim.schedule(winbar.redraw_controls)
 end
 
-dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
+---Sessions whose exception filters were sent during configuration
+---@type table<dap.Session,true>
+local configured_sessions = setmetatable({}, { __mode = "k" })
+
+dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function(session)
     local config = setup.config
     local term_config = config.windows.terminal
 
@@ -106,12 +110,23 @@ dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
     -- Steps: js-debug-adapter (chrome) + attach
     refresher.refresh_session_based_views()
 
-    -- Sync exception breakpoints for the newly initialized session
-    -- This can't happen right after `event_initialized` because it can be overridden by session configuration
-    -- (as a setExceptionBreakpoints request is fired during configuration)
-    -- The downside is that not all adapters support `configurationDone`
-    -- (though it's an old feature, so it should be widely available)
-    require("dap-view.exceptions").update_exception_breakpoints_filters()
+    -- Fallback for adapters that declare no filters on `initialize`, so there was no
+    -- `setExceptionBreakpoints` response to sync on
+    -- Relies on `configurationDone` support, which is old enough to be widely available
+    if not configured_sessions[session] then
+        require("dap-view.exceptions").update_exception_breakpoints_filters()
+    end
+end
+
+-- Sync exception breakpoints for a new session, before the debuggee runs
+-- This runs after nvim-dap's own `setExceptionBreakpoints`, but before its `configurationDone`
+-- `event_initialized` is too early, since nvim-dap would then override our filters with its own
+dap.listeners.before.setExceptionBreakpoints[SUBSCRIPTION_ID] = function(session)
+    -- Only once, since our own request also gets a response
+    if not session.initialized and not configured_sessions[session] then
+        configured_sessions[session] = true
+        require("dap-view.exceptions").update_exception_breakpoints_filters(session)
+    end
 end
 
 dap.listeners.after.event_capabilities[SUBSCRIPTION_ID] = function(session, payload)
