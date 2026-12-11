@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/igorlfs/nvim-dap-view/compare/v1.4.0...v1.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **exceptions:** reload on capabilities ([#215](https://github.com/igorlfs/nvim-dap-view/issues/215)) ([0d5e27f](https://github.com/igorlfs/nvim-dap-view/commit/0d5e27fc6ce2b1cb92f988b33cd83114c8187f44))
+* use `virt_lines_overflow` compatible with 0.12 ([#216](https://github.com/igorlfs/nvim-dap-view/issues/216)) ([f06c871](https://github.com/igorlfs/nvim-dap-view/commit/f06c8715ea112bd4ae0f3514fecfac8702072e28))
+
 ## [1.4.0](https://github.com/igorlfs/nvim-dap-view/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 
