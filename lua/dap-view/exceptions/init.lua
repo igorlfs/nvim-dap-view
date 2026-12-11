@@ -6,9 +6,12 @@ local adapter = require("dap-view.util.adapter")
 
 local M = {}
 
-M.update_exception_breakpoints_filters = function()
+---@param configuring? dap.Session Only send to this session, which is still being configured
+M.update_exception_breakpoints_filters = function(configuring)
+    local adapter_name = configuring and configuring.config.type or state.current_adapter
+
     ---@type dapview.ExceptionsOption[]
-    local adapter_exception_options = state.exceptions_options[state.current_adapter] or {}
+    local adapter_exception_options = state.exceptions_options[adapter_name] or {}
     if vim.tbl_isempty(adapter_exception_options) then
         return
     end
@@ -27,7 +30,7 @@ M.update_exception_breakpoints_filters = function()
     )
 
     ---@type table<string,dap.ExceptionFilterOptions>
-    local exception_filter_options = state.exception_filter_options_by_adapter[state.current_adapter] or {}
+    local exception_filter_options = state.exception_filter_options_by_adapter[adapter_name] or {}
 
     ---@type dap.ExceptionFilterOptions[]
     local filter_options = vim.iter(exception_filter_options):fold(
@@ -43,14 +46,21 @@ M.update_exception_breakpoints_filters = function()
 
     coroutine.wrap(function()
         -- Apply exception breakpoints to all sessions, including children
-        for _, session in pairs(traversal.flatten_sessions(dap.sessions(), true)) do
+        local sessions = configuring and { configuring } or traversal.flatten_sessions(dap.sessions(), true)
+
+        for _, session in pairs(sessions) do
             -- When switching to a new session, its initialization may not have finished yet
             -- Which makes the request to `setExceptionBreakpoints` fail
             -- (since `capabilities` will not be populated yet)
             -- To prevent that, only set the exception breakpoints for fully initialized sessions
-            if session.config.type == state.current_adapter and session.initialized then
-                -- Dirty workaround for #148
-                if not (adapter.is_go_adapter(state.current_adapter) and not session.stopped_thread_id) then
+            if configuring or (session.config.type == adapter_name and session.initialized) then
+                -- Dirty workaround for #148. A session being configured hasn't started the
+                -- debuggee yet, so delve accepts the request
+                local dlv_would_reject = not configuring
+                    and adapter.is_go_adapter(adapter_name)
+                    and not session.stopped_thread_id
+
+                if not dlv_would_reject then
                     local err, _ = session:request(
                         "setExceptionBreakpoints",
                         { filters = filters, filterOptions = filter_options }
