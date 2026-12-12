@@ -1,0 +1,13 @@
+{
+    "name": "nvim-dap-view",
+    "description": "A UI for nvim-dap",
+    "version": "1.4.0",
+    "engines": {
+        "nvim": ">=0.11.0"
+    },
+    "dependencies": [
+        {
+            "src": "https://codeberg.org/mfussenegger/nvim-dap"
+        }
+    ]
+}
