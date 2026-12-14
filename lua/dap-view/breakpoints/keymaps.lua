@@ -40,14 +40,12 @@ return {
     },
     force_jump = {
         action = function()
-            trigger.at_cursor(
-                function(line)
-                    require("dap-view.views.windows").force_jump(
-                        line,
-                        require("dap-view.breakpoints.actions").jump
-                    )
-                end
-            )
+            trigger.at_cursor(function(line)
+                require("dap-view.views.windows").force_jump(
+                    line,
+                    require("dap-view.breakpoints.actions").jump
+                )
+            end)
         end,
         desc = "force jump",
     },

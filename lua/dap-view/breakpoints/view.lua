@@ -63,12 +63,9 @@ M.show = function()
             local filename = api.nvim_buf_get_name(buf)
             local relative_path = vim.fn.fnamemodify(filename, ":.")
 
-            table.sort(
-                buf_entries,
-                function(a, b)
-                    return a.buf < b.buf or (a.buf == b.buf and a.line < b.line)
-                end
-            )
+            table.sort(buf_entries, function(a, b)
+                return a.buf < b.buf or (a.buf == b.buf and a.line < b.line)
+            end)
 
             for _, entry in pairs(buf_entries) do
                 metadata[line] = {
