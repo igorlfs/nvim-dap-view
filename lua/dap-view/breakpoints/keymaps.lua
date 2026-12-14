@@ -26,6 +26,12 @@ return {
         end,
         desc = "set log message",
     },
+    set_hit_condition = {
+        action = function()
+            trigger.at_cursor(require("dap-view.breakpoints.actions").set_hit_condition)
+        end,
+        desc = "set hit condition",
+    },
     jump_to_breakpoint = {
         action = function()
             trigger.at_cursor(require("dap-view.breakpoints.actions").jump)

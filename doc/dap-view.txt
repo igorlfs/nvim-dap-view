@@ -201,6 +201,7 @@ You don't have to copy and paste these options. Use them as a reference.
                 toggle_breakpoint = "i",
                 set_condition = "s",
                 set_log_message = "m",
+                set_hit_condition = "c",
                 jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
                 force_jump = "<C-w><CR>",
             },

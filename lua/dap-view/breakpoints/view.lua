@@ -11,6 +11,12 @@ local M = {}
 
 local api = vim.api
 
+---@class dapview.BreakpointMetadata
+---@field condition? string
+---@field log_message? string
+---@field hit_condition? string
+---@field disabled boolean
+
 M.show = function()
     -- We have to check if the win is valid, since this function may be triggered by an event when the window is closed
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
@@ -50,7 +56,7 @@ M.show = function()
 
         local num_parts = 0
 
-        ---@type table<integer, {condition: string?, log_message: string?, disabled: boolean}>
+        ---@type table<integer, dapview.BreakpointMetadata>
         local metadata = {}
 
         for buf, buf_entries in pairs(all_breakpoints) do
@@ -68,6 +74,7 @@ M.show = function()
                 metadata[line] = {
                     condition = entry.condition,
                     log_message = entry.logMessage,
+                    hit_condition = entry.hitCondition,
                     disabled = entry.disabled_extmark_id ~= nil,
                 }
 
@@ -142,6 +149,14 @@ M.show = function()
             if v.log_message then
                 local log_hl = v.disabled and "NvimDapViewVirtualText" or "NvimDapViewWatchPending"
                 table.insert(virtual_lines, { { string.format("Log Message: %s", v.log_message), log_hl } })
+            end
+
+            if v.hit_condition then
+                local hit_hl = v.disabled and "NvimDapViewVirtualText" or "NvimDapViewNumber"
+                table.insert(
+                    virtual_lines,
+                    { { string.format("Hit Condition: %s", v.hit_condition), hit_hl } }
+                )
             end
 
             if #virtual_lines > 0 then

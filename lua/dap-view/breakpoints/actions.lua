@@ -31,15 +31,21 @@ local actually_set_breakpoints = function(buf)
 end
 
 ---@param entry dap.bp|dapview.Breakpoint
----@param log boolean
-local set = function(entry, log)
+---@param variation? "log"|"hit"
+local set = function(entry, variation)
     local default = entry.condition
+
+    local log = variation == "log"
+    local hit = variation == "hit"
+
     if log then
         default = entry.logMessage
+    elseif hit then
+        default = entry.hitCondition
     end
 
     vim.ui.input({
-        prompt = log and "Log Message: " or "Condition: ",
+        prompt = log and "Log Message: " or hit and "Hit Condition: " or "Condition: ",
         default = default,
         completion = "customlist,v:lua.require'dap-view'.complete",
     }, function(input)
@@ -51,19 +57,22 @@ local set = function(entry, log)
             input = nil
         end
 
-        local condition = input
-        if log then
-            condition = entry.condition
-        end
-
         local log_message = entry.logMessage
+        local hit_condition = entry.hitCondition
+        local condition = entry.condition
         if log then
             log_message = input
+        elseif hit then
+            hit_condition = input
+        else
+            condition = input
         end
 
         if entry.disabled_extmark_id then
             if log then
                 entry.logMessage = input
+            elseif hit then
+                entry.hitCondition = input
             else
                 entry.condition = input
             end
@@ -74,7 +83,7 @@ local set = function(entry, log)
             require("dap.breakpoints").set({
                 condition = condition,
                 log_message = log_message,
-                hit_condition = entry.hitCondition,
+                hit_condition = hit_condition,
             }, entry.buf, entry.line)
 
             local sessions = actually_set_breakpoints(entry.buf)
@@ -196,12 +205,17 @@ end
 
 ---@param line integer
 M.set_condition = function(line)
-    set(state.breakpoint_entries_by_line[line], false)
+    set(state.breakpoint_entries_by_line[line])
 end
 
 ---@param line integer
 M.set_log_message = function(line)
-    set(state.breakpoint_entries_by_line[line], true)
+    set(state.breakpoint_entries_by_line[line], "log")
+end
+
+---@param line integer
+M.set_hit_condition = function(line)
+    set(state.breakpoint_entries_by_line[line], "hit")
 end
 
 return M
