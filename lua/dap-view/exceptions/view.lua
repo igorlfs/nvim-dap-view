@@ -53,9 +53,9 @@ M.show = function()
 
             if filter.supportsCondition and exception_filter_option then
                 if filter.conditionDescription then
-                    condition_descriptions[k] = string.format("\tExample: %s", filter.conditionDescription)
+                    condition_descriptions[k] = string.format(" (example: %s)", filter.conditionDescription)
                 end
-                conditions[k] = exception_filter_option.condition
+                conditions[k] = string.format("Condition: %s", exception_filter_option.condition)
             end
 
             local text = " " .. icon .. "  " .. filter.label
