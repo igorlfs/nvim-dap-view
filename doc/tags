@@ -5,6 +5,7 @@ dap-view-configuration	dap-view.txt	/*dap-view-configuration*
 dap-view-control-bar	dap-view.txt	/*dap-view-control-bar*
 dap-view-custom-formatting	dap-view.txt	/*dap-view-custom-formatting*
 dap-view-custom-views	dap-view.txt	/*dap-view-custom-views*
+dap-view-debug-mode  dap-view.txt  /*dap-view-debug-mode*
 dap-view-dynamic-layout	dap-view.txt	/*dap-view-dynamic-layout*
 dap-view-faq	dap-view.txt	/*dap-view-faq*
 dap-view-features	dap-view.txt	/*dap-view-features*
