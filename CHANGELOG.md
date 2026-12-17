@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.0](https://github.com/igorlfs/nvim-dap-view/compare/v1.4.0...v1.5.0) (2026-12-17)
+
+
+### Features
+
+* **breakpoints:** show and edit hit conditions ([#221](https://github.com/igorlfs/nvim-dap-view/issues/221)) ([d5ba32a](https://github.com/igorlfs/nvim-dap-view/commit/d5ba32a83475da3be4d99654f6149903ade0ddcf))
+
+
+### Bug Fixes
+
+* **exceptions:** reload on capabilities ([#215](https://github.com/igorlfs/nvim-dap-view/issues/215)) ([0d5e27f](https://github.com/igorlfs/nvim-dap-view/commit/0d5e27fc6ce2b1cb92f988b33cd83114c8187f44))
+* **exceptions:** update exception breakpoints more eagerly ([#219](https://github.com/igorlfs/nvim-dap-view/issues/219)) ([e5a14a9](https://github.com/igorlfs/nvim-dap-view/commit/e5a14a9dbbf8ffe53b590adcc097a8e7f3dd4d60))
+* **js-debug:** return value workaround is no longer necessary ([9004f16](https://github.com/igorlfs/nvim-dap-view/commit/9004f16bf099adfc79c9d9a414bc8258168d4669))
+* use `virt_lines_overflow` compatible with 0.12 ([#216](https://github.com/igorlfs/nvim-dap-view/issues/216)) ([f06c871](https://github.com/igorlfs/nvim-dap-view/commit/f06c8715ea112bd4ae0f3514fecfac8702072e28))
+
 ## [1.4.0](https://github.com/igorlfs/nvim-dap-view/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 
