@@ -105,13 +105,6 @@ dap.listeners.after.configurationDone[SUBSCRIPTION_ID] = function()
     -- For instance, for the sessions view, a child session might not be shown otherwise
     -- Steps: js-debug-adapter (chrome) + attach
     refresher.refresh_session_based_views()
-
-    -- Sync exception breakpoints for the newly initialized session
-    -- This can't happen right after `event_initialized` because it can be overridden by session configuration
-    -- (as a setExceptionBreakpoints request is fired during configuration)
-    -- The downside is that not all adapters support `configurationDone`
-    -- (though it's an old feature, so it should be widely available)
-    require("dap-view.exceptions").update_exception_breakpoints_filters()
 end
 
 dap.listeners.after.event_capabilities[SUBSCRIPTION_ID] = function(session, payload)
@@ -142,6 +135,23 @@ dap.listeners.after.event_capabilities[SUBSCRIPTION_ID] = function(session, payl
             filters
         )
     end
+end
+
+dap.listeners.before.event_initialized[SUBSCRIPTION_ID] = function(session)
+    local adapter = session.config.type
+    local options = state.exceptions_options[adapter]
+
+    ---@type string[]
+    local filters = {}
+    for _, option in ipairs(options) do
+        if option.enabled then
+            filters[#filters + 1] = option.exception_filter.filter
+        end
+    end
+
+    -- Internally, nvim-dap will call `setExceptionBreakpoints` inside its `event_initialized` handler
+    -- This appears to be a more reliable strategy for updating the filters at initialization (#219)
+    dap.defaults[adapter].exception_breakpoints = filters
 end
 
 dap.listeners.after.setBreakpoints[SUBSCRIPTION_ID] = function(_, _, payload)
