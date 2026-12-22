@@ -39,8 +39,8 @@ Keymaps are configurable. Check the [config](configuration) page for details.
 |   `[[` | Jump to parent                               |
 | **Exceptions**                                        |
 | `<CR>` | Toggle filter                                |
-|    `s` | Set filter conditon                          |
-|    `x` | Clear filter conditon                        |
+|    `s` | Set filter condition                         |
+|    `x` | Clear filter condition                       |
 | **Sessions**                                          |
 | `<CR>` | Switch to a session                          |
 | **Console**                                           |

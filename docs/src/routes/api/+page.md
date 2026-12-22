@@ -92,7 +92,7 @@ Use `opts` to further customize the hover. Particularly, using `opts.context` as
 require("dap-view").complete(arg_lead, cmdline, cursor_pos)
 ```
 
-Emits completion candidates for the given input (see `:help vim.ui.input`, `:help :command-completion`). Used internally by `nvim-dap-view`, but you can use it to hook up your own completions (e.g., for conditonal breakpoints). See [completion](completion).
+Emits completion candidates for the given input (see `:help vim.ui.input`, `:help :command-completion`). Used internally by `nvim-dap-view`, but you can use it to hook up your own completions (e.g., for conditional breakpoints). See [completion](completion).
 
 ## Virtual Text
 
